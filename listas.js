@@ -233,6 +233,15 @@ function startMagicCreation() {
     magicDice.value = ""
 }
 
+var magicType = 'magia'
+var magicElement
+
+function createMagiaTab(tab) {
+    magicType = tab
+    document.getElementById(tab + 'Tab').style.display = "flex"
+    document.getElementById(tab == 'ritual'? 'magia': 'ritual' + 'Tab').style.display = "none"
+}
+
 function createMagic(load = false) {
     const diceString = magicDice.value;
 
@@ -245,10 +254,12 @@ function createMagic(load = false) {
 
     if (!magicName.value || !magicDescription.value) return;
 
+    if (magicType == 'ritual') data = {tipo: magicType ,elemento: magicElement}
     const magicVar = {
         name: magicName.value,
         description: magicDescription.value,
         dice: magicDice.value,
+        data: data,
         isFavorite: false
     };
 

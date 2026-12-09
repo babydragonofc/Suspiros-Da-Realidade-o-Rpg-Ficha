@@ -10,7 +10,7 @@ const ageInput = document.getElementById("age");
 const sexButtons = document.querySelectorAll('.botao-sexo');
 let selectedSex = null;
 
-const main = document.querySelector("main");
+const main = document.querySelector("#main");
 const criaçãoDeFicha = document.getElementById("criaçãoDeFicha");
 const informaçõesBasicas = document.getElementById("informaçõesBasicas");
 const escolhaDeRaças = document.getElementById("escolhaDeRaças");
@@ -1230,9 +1230,6 @@ function FichaEnd() {
 function irParaJogo() {
 
     const criaçãoDeFicha = document.getElementById("criaçãoDeFicha");
-    const game = document.getElementById("game");
-    const main = document.querySelector("main");
-
 
     main.style.display = "none";
     criaçãoDeFicha.style.display = "flex";

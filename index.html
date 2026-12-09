@@ -100,16 +100,72 @@
         <!-- ================= MAGIA ================= -->
         <div class="content" id="MagicCreate">
             <section>
-            <p class="text white">Nome</p>
-            <input type="text" id="magicName" class="input">
+                <div>
+                    <p class="text white">Nome</p>
+                    <input type="text" id="magicName" class="input" style=" width: 100%; box-sizing: border-box;">
+            
+                    <p class="text white">Descrição</p>
+                    <textarea id="magicDescription" class="input" style="resize: none;"></textarea>
+                </div>
+                    
+                <div>
+                    <hr>
+                        <section class="cust">
+                            <div>
+                                <p class="text white">Dado</p>
+                                <input type="text" id="magicDice" class="input dice">
+                            </div>
+                            <div>
+                                <p class="text white">Custo PV</p>
+                                <input type="text" id="magicPVCust" class="input">
+                            </div>
+                            <div>
+                                <p class="text white">Custo PE</p>
+                                <input type="text" id="magicPECust" class="input">
+                            </div>
+                            <div>
+                                <p class="text white">Custo Md</p>
+                                <input type="text" id="magicMdCust" class="input">
+                            </div>
+                        </section>
+                        <br>
+                        <button class="btn" onclick="createMagic()">Criar</button>
+                </div>
+            
 
-            <p class="text white">Descrição</p>
-            <textarea id="magicDescription" class="input" style="resize: none;"></textarea>
+            </section>
+            <section>
+                <header>
+                    <button class="btn-tab" onclick="createMagiaTab('magia')">Magia</button>
+                    <button class="btn-tab" onclick="createMagiaTab('ritual')">Ritual</button>
+                </header>
+                <main>
+                    <section id="ritualTab" style="display: none;">
+                        <h3 class="small-title">Elemento</h3>
+                        <hr style="width: 100%;">
 
-            <p class="text white">Dado</p>
-            <input type="text" id="magicDice" class="input dice">
-            <br>
-            <button class="btn" onclick="createMagic()">Criar</button>
+                        <button class="btn" onclick="setRitualElement('medo')" style="
+                        background: #bdffe1;
+                        ">Medo</button>
+                        <button class="btn" onclick="setRitualElement('morte')" style="
+                            background: #1f1f21;
+                            color: white;
+                        ">Morte</button>
+                        <button class="btn" onclick="setRitualElement('sangue')" style="
+                            background: #de0000;
+                        ">Sangue</button>
+                        <button class="btn" onclick="setRitualElement('realidade')" style="
+                            background: #ffd900;
+                        ">Realidade</button>
+                        <button class="btn" onclick="setRitualElement('energia')" style="
+                            background: #ff00ff;
+                            color: white;
+                        ">Energia</button>
+                    </section>
+                    <section id="magiaTab">
+                        <p class="text">Em breve. . .</p>
+                    </section>
+                </main>
             </section>
         </div>
 
@@ -268,7 +324,7 @@
     </div>
   </div>
 
-    <main>
+    <main id="main">
         <img src="img/logo.svg" alt="" class="logo">
         <button class="btn" onclick="abrirCriadorDeFicha()">Criar Ficha</button>
         <button class="btn" onclick="load()">Carregar</button>

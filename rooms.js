@@ -2082,13 +2082,13 @@ function boot() {
   window.abrirSalaMestre = openMaster;
 
   // botão no menu inicial
-  const wrapper = document.querySelector('main .file-upload-wrapper');
+  const wrapper = document.querySelector('#main .file-upload-wrapper');
   const homeBtn = h('button', { class: 'btn', onclick: openMaster }, 'Sala do Mestre');
-  if (wrapper) wrapper.after(homeBtn); else if (document.querySelector('main')) document.querySelector('main').append(homeBtn);
+  if (wrapper) wrapper.after(homeBtn); else if (document.querySelector('#main')) document.querySelector('#main').append(homeBtn);
 
   // aba "Sala" dentro do jogo
   const menu = document.getElementById('mt-menu');
-  const area = document.querySelector('#multiTask > main');
+  const area = document.querySelector('#multiTask > #main');
   if (menu && area) {
     salaContent = h('div', { class: 'aba-conteudo', id: 'sala-content' });
     area.append(salaContent);
