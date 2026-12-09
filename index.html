@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suspiros Da Eternidade o RPG</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="img/logoMedo.svg" type="image/svg+xml">
+    
+</head>
+<body>
+
+
+<div class="panel" id="main-panel">
+    <div id="createItemTabs" style="display: none;">
+        <button class="btn-tab" data-tab="itemCreateTab" onclick="setPanelTab('itemCreateTab')">Criar</button>
+        <button class="btn-tab" data-tab="itemLibTab" onclick="setPanelTab('itemLibTab')">Biblioteca</button>
+    </div>
+    <div class="box">
+        <p class="botao-sair" onclick="panelClose()">x</p>
+
+        <div class="content" id="painel-fundos">
+            <h3 class="title">Criar fundo</h3>
+            <p class="text sm">Escolha a imagem e as cores: o site muda ao vivo. Só vale depois de salvar.</p>
+            <div class="fundos-editor"></div>
+        </div>
+
+        <div class="content" id="painel-condicoes">
+            <h3 class="title">Condições</h3>
+            <p class="text sm">Condições que afetam o seu personagem. Se você estiver em uma sala, o mestre também vê e pode editar.</p>
+            <div class="condicoes-lista"></div>
+            <h4 class="title" style="font-size: 28px;">Adicionar condição</h4>
+            <div class="condicoes-form"></div>
+        </div>
+
+        <div class="content" id="agradecimentos">
+            <h3 class="title" >Agradecimentos</h3>
+            <span class="text">Muito obrigado às pessoas incríveis que tornaram esse sonho realidade:<br>
+                <h2 style="margin: 0; margin-top: 0.5em;">Jogadores</h2><br>
+                Allícia Fleishman - Allícia Fleishman <fear></fear><br>
+                Heitor - Anthony, Astre, Roy Hummer<br>
+                Sara Yasmin - Evany Vicent<br>
+                Mauro Araujo - Dante Miralh, Guto Silva<br>
+                Debora Santos - Hadassa Santos, Amber Hummer<br>
+                Lilian Gomes - Irina<br>
+
+                <h2 style="margin: 0; margin-top: 0.5em;">Programação</h2><br>
+                Arthur "BabyDragon" Farias<br>
+                Emilly Martins<br>
+
+                <h2 style="margin:0; margin-top: 0.5em;">Artes</h2><br>
+                Emilly Martins<br>
+                <a href="https://www.instagram.com/nycrow_day/">NYCROW</a>
+
+            </span>
+        </div>
+
+        <div class="content" id="changeLog">
+            <header>
+                <h2 class="title">Atualizações</h2>
+                <span class="ver text sos"></span>
+            </header>
+            <hr class="cL marker">
+        </div>
+
+        <div class="content" id="ModsPanel" style="display: none; flex-direction: column; gap: 10px;">
+
+            <section style="display: flex; justify-content: space-between;">
+                <h2 class="title">
+                    Mods
+                </h2>
+            
+                <section style="display: flex; flex-direction: column; gap: 10px;">
+                    <section class="file-upload-wrapper">
+                        <input type="file" id="modFileInput" accept=".json" class="input" hidden onchange="document.getElementsByClassName('botao-arquivo')[0].classList.toggle('preenchido', this.value.length > 0)">
+                
+                        <label for="modFileInput" class="btn botao-arquivo"> Selecionar Arquivo </label>
+                    </section>
+                
+                    <button class="btn" onclick="importMod()">Importar Mod</button>
+                
+                    <button class="btn" onclick="downloadExampleMod()" > Baixar Mod Exemplo </button>
+                </section>
+            </section>
+
+        <section id="mods-list"></section>
+
+        </div>
+
+        <div class="content" id="knowledgeSelector">
+            <span>1 / 1 perícias escolhidas </span>
+            <button class="btn next hide">Próximo</button>
+            <button class="btn conhecimento-1"     >Artes</button>
+            <button class="btn conhecimento-2"    >Medicina</button>
+            <button class="btn conhecimento-3"   >Ciências</button>
+            <button class="btn conhecimento-4"  >História</button>
+            <button class="btn conhecimento-5" >Burocracia</button>
+            <button class="btn conhecimento-6">Atualidades</button>
+        </div>
+        <!-- ================= MAGIA ================= -->
+        <div class="content" id="MagicCreate">
+            <section>
+                <div>
+                    <p class="text white">Nome</p>
+                    <input type="text" id="magicName" class="input" style=" width: 100%; box-sizing: border-box;">
+            
+                    <p class="text white">Descrição</p>
+                    <textarea id="magicDescription" class="input" style="resize: none;"></textarea>
+                </div>
+                    
+                <div>
+                    <hr>
+                        <section class="cust">
+                            <div>
+                                <p class="text white">Dado</p>
+                                <input type="text" id="magicDice" class="input dice">
+                            </div>
+                            <div>
+                                <p class="text white">Custo PV</p>
+                                <input type="text" id="magicPVCust" class="input">
+                            </div>
+                            <div>
+                                <p class="text white">Custo PE</p>
+                                <input type="text" id="magicPECust" class="input">
+                            </div>
+                            <div>
+                                <p class="text white">Custo Md</p>
+                                <input type="text" id="magicMdCust" class="input">
+                            </div>
+                        </section>
+                        <br>
+                        <button class="btn" onclick="createMagic()">Criar</button>
+                </div>
+            
+
+            </section>
+            <section>
+                <header>
+                    <button class="btn-tab" onclick="createMagiaTab('magia')">Magia</button>
+                    <button class="btn-tab" onclick="createMagiaTab('ritual')">Ritual</button>
+                </header>
+                <main>
+                    <section id="ritualTab" style="display: none;">
+                        <h3 class="small-title">Elemento</h3>
+                        <hr style="width: 100%;">
+
+                        <button class="btn" onclick="setRitualElement('medo')" style="
+                        background: #bdffe1;
+                        ">Medo</button>
+                        <button class="btn" onclick="setRitualElement('morte')" style="
+                            background: #1f1f21;
+                            color: white;
+                        ">Morte</button>
+                        <button class="btn" onclick="setRitualElement('sangue')" style="
+                            background: #de0000;
+                        ">Sangue</button>
+                        <button class="btn" onclick="setRitualElement('realidade')" style="
+                            background: #ffd900;
+                        ">Realidade</button>
+                        <button class="btn" onclick="setRitualElement('energia')" style="
+                            background: #ff00ff;
+                            color: white;
+                        ">Energia</button>
+                    </section>
+                    <section id="magiaTab">
+                        <p class="text">Em breve. . .</p>
+                    </section>
+                </main>
+            </section>
+        </div>
+
+        <!-- ================= HABILIDADE ================= -->
+        <div class="content" id="AbilityCreate" style="display: none;">
+            <section>
+            <p class="text white">Nome</p>
+            <input type="text" id="abilityName" class="input">
+
+            <p class="text white">Descrição</p>
+            <textarea id="abilityDescription" class="input" style="resize: none;"></textarea>
+
+            <p class="text white">Dado</p>
+            <input type="text" id="abilityDice" class="input dice">
+                <br>
+            <button class="btn" id="abilityCreateBtn">Criar</button>
+            </section>
+        </div>
+        <!-- ================= ITEM ================= -->
+        <div class="content" id="ItemCreate" style="display: none;">
+            <div id="itemCreateTab">
+            <h1 class="title">Criar Item</h1>
+            <section>
+                <section id="infoGroup">
+                    <section class="bloco-info">
+                        <section class="info-adicionar-item">
+                            <p class="text white">Nome</p>
+                            <input type="text" id="itemName" class="input">
+                        </section>
+                        
+                        <section class="info-adicionar-item">
+                            <p class="text white">Peso</p>
+                            <input type="number" id="itemWeight" class="input">
+                        </section>
+
+                        <section class="info-adicionar-item">
+                            <p class="text white">Local</p>
+                            <select class="input" style="width:100%;" id="itemLocal" class="input">
+                                <option value="inventario">Inventário</option>
+                                <option value="guardado">Guardado</option>
+                            </select>
+                        </section>
+                    </section>
+                    <section class="bloco-info">
+                        <section class="info-adicionar-item" style="height: -webkit-fill-available;">
+                            <p class="text white">Descrição</p>
+                            <textarea id="itemDescription" class="input" style="resize: none;"></textarea>
+                        </section>
+                    </section>
+                </section>
+            
+                <hr>
+
+                <section id="categoriesDefinitions">
+                    <section id="categoriesGroup">
+                        <section>
+                            <button onclick="addItemCategory('item')" id="btnCategoryItem" class="active">Item</button>
+                        </section>
+                        <section>
+                            <button onclick="addItemCategory('arma')" id="btnCategoryWeapon">Arma</button>
+                        </section>
+                        <section>
+                            <button onclick="addItemCategory('municao')" id="btnCategoryMunition">Munição</button>
+                        </section>
+                    </section>
+        
+                    <section id="addItemDefinitions">
+                        <section id="addItemMenu">
+                            <p class="text white">Dado</p>
+                            <input type="text" id="itemCreateDice" class="input dice">
+                            <section>
+                                <p class="text white">Tipo</p>
+                                <select class="input" style="width:100%;" name="tipo" id="itemCreateType">
+                                    <option value="objeto">Objeto</option>
+                                    <option value="documento">Documento</option>
+                                    <option value="vestimenta">Vestimenta</option>
+                                    <option value="artefato">Artefato</option>
+                                </select>
+                            </section>
+                        </section>
+                        <section id="createWeaponMenu">
+                            <section>
+                                <p class="text white" style="margin-top: 0;">Tipo</p>
+                                <select class="input" style="width:100%;" name="tipo" id="weaponCreateType">
+                                    <option value="branca">Branca</option>
+                                    <option value="pistola">Pistola</option>
+                                    <option value="rifle">Rifle</option>
+                                    <option value="longo_alcance">Longo Alcance</option>
+                                </select>
+                                <section id="createWeaponMMO">
+                                    <p class="text white" style="margin-top: 0;">Munição</p>
+                                    <input class="input" type="number" id="weaponCreateMMO">
+                                </section>
+                            </section>
+                            <section>
+                                <p class="text white">Dano</p>
+                                <input class="input" type="text" id="weaponCreateDamage">
+                                <p class="text white">Dano Crítico</p>
+                                <input class="input" type="text" id="weaponCreateCritical">
+                            </p>
+                            </section>
+                        </section>
+                        <section id="createMunitionMenu">
+                            <section>
+                                <p class="text white" style="margin-top: 0;">Arma</p>
+                                <select class="input" style="width:100%;" name="tipo" id="mmoCreateWeapon">
+                                    <option value="pistola">Pistola</option>
+                                    <option value="rifle">Rifle</option>
+                                    <option value="longo_alcance">Longo Alcance</option>
+                                </select>
+                                <p class="text white" style="display: none;">Quantidade</p>
+                                <input class="input" type="number" style="display: none;" id="mmoCreateQuantity">
+                            </section>
+                            <section>
+                                <p class="text white" style="margin-top: 0;">Tipo</p>
+                                <select class="input" style="width:100%;" name="tipo" id="mmoCreateType">
+                                    <option value="bala">Bala Solta</option>
+                                    <option value="cartucho">Cartucho</option>
+                                </select>
+                            </section>
+                        </section>
+                    </section>
+                    <br>
+                </section>
+            </section>
+            <button class="btn" onclick="addItem()">Criar</button>
+            <br>
+            </div>
+        </div>
+
+        <div id="itemLibTab">
+            <h1 class="title">Biblioteca de Itens</h1>
+            <div class="biblioteca-conteudo"></div>
+        </div>
+        <!-- ================= TRAUMA ================= -->
+        <div class="content" id="TraumaCreate" style="display: none;">
+            <section>
+            <p class="text white">Nome</p>
+            <input type="text" id="traumaName" class="input">
+
+            <p class="text white">Descrição</p>
+            <textarea id="traumaDescription" class="input" style="resize: none;"></textarea>
+
+            <p class="text white">Dado</p>
+            <input type="text" id="traumaDice" class="input dice">
+
+            <p class="text white">Tempo</p>
+            <input type="text" id="traumaTime" class="input">
+
+            <p class="text sm">Em caso de trauma permanente, coloque 'PER'</p>
+            <br>
+            <button class="btn" onclick="createTrauma()">Criar</button>
+            </section>
+        </div>
+
+    </div>
+  </div>
+
+    <main id="main">
+        <img src="img/logo.svg" alt="" class="logo">
+        <button class="btn" onclick="abrirCriadorDeFicha()">Criar Ficha</button>
+        <button class="btn" onclick="load()">Carregar</button>
+        <section class="file-upload-wrapper">
+            <input type="file" id="arquivoJSON" class="btn" style="display: none;" accept=".json">
+            <label for="arquivoJSON" class="btn botao-arquivo">Importar Ficha</label>
+        </section> 
+
+        <div style="display: flex; flex-direction: column;">
+            <a href="https://drive.google.com/drive/u/1/folders/1jY7Vs_7j6pttqA5OT_jOhUIss8aIVD82">
+                <img style="width: 250px;" src="https://i.imgur.com/8gbht3t_d.webp?maxwidth=760&fidelity=grand" alt="" referrerpolicy="no-referrer">
+            </a>
+    
+            <a href="https://online.fliphtml5.com/nqinh/organized_compressed/#p=1">
+                <img style="width: 250px;" src="https://i.imgur.com/YMTn2QO.png" alt=""  referrerpolicy="no-referrer">
+            </a>
+        </div>
+        <!--<button class="btn" onclick="irParaJogo()">Ir para o Jogo (Debug)</button>-->
+        
+        <footer>
+            <p class="botao-texto-link" onclick='panelOpen("changeLog", null, null, true)' id="changeLogBtn">Change Log</p>
+            <p class="botao-texto-link" onclick='panelOpen("agradecimentos", null, null, true)' id="changeLogBtn">Créditos</p>
+        </footer>
+    </main>
+
+    <div id="criaçãoDeFicha">
+        <div id="informaçõesBasicas">
+            <div id="ordoDoc-wrap">
+                <div id="ordoDoc">
+                    <span class="name">???</span>
+                    <span class="birth">??/??/????</span>
+                </div>
+            </div>
+            <h3 class="big-title">Informações</h3>
+            <hr>
+            <p class="text">Nome</p>
+            <input type="text" id="name" class="input">
+            <p class="text">Data de Nascimento</p>
+            <input type="date" id="date" class="input">
+            <div style="display: flex;" id="lastInfo">
+                <div>
+                    <p class="text">Idade</p>
+                    <input type="number" id="age" class="input">
+                </div>
+                <div>
+                    <p class="text">Sexo</p>
+                    <div style="display: flex;"> 
+                        <button class="btn botao-sexo" data-sex="masculino"><img src="img/mas.svg" alt=""></button>
+                        <button class="btn botao-sexo" data-sex="feminino"><img src="img/fem.svg" alt=""></button>
+                    </div>
+                </div>
+            </div>
+            <button class="botao-contorno" id="p1">Próximo</button>
+        </div>
+        <div id="escolhaDeRaças">
+            <h3 class="title">Raças</h3>
+            <hr>
+            <span class="text">Em Suspiros da Realidade, existem 4 raças que convivem em 'harmonia'</span>
+            <div id="race-box">
+                <div class="card-raca">
+                    <button class="botao-raca">HUMANO</button>
+                    <div class="detalhes-raca">
+                        <div class="ornamentos-cantos">
+                            <img src="img/corner.svg" class="ornamento-canto canto-sup-esq" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-sup-dir" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-inf-esq" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-inf-dir" alt="">
+                        </div>
+                        <h2 class="title">HUMANO</h2>
+                        <p> 
+                            &nbsp&nbsp&nbsp&nbspVersáteis, simples, “donos do mundo”.<br>
+                            Os humanos são a espécie mais comum e conhecida. Não possuem características físicas ou habilidades naturais muito diferentes das encontradas na nossa realidade, mas compensam essa ausência com sua capacidade de adaptação e variedade.<br>
+                            <br>
+                            Humanos podem desenvolver-se em diferentes áreas, podendo adquirir Poderes de Trauma.
+                        </p>
+                        <span>
+                            15 PV base; 5 PE base; 20 MD base; <br>
+                            3 pontos de Traços.
+                        </span>
+                        <button class="btn botao-escolher" onclick="raceChose(0)">Escolher</button>
+                    </div>
+                </div>
+                <div class="card-raca">
+                    <button class="botao-raca">ZOOMANO</button>
+                    <div class="detalhes-raca">
+                        <div class="ornamentos-cantos">
+                            <img src="img/corner.svg" class="ornamento-canto canto-sup-esq" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-sup-dir" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-inf-esq" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-inf-dir" alt="">
+                        </div>
+                        <h2 class="title">ZOOMANO</h2>
+                        <p> 
+                            &nbsp&nbsp&nbsp&nbspCuriosos, ágeis e versáteis.<br>
+                            Zoomanos possuem características de animais integradas ao seu corpo. Essas características variam entre indivíduos e podem incluir orelhas, caudas, pelos, escamas, pequenas asas ou outras particularidades, oferecendo diferentes possibilidades de traços e habilidades.<br>
+                                <br>
+                            São mentalmente mais frágeis que os humanos, mas também mais adaptáveis e variados. Cada Zoomano possui características próprias que refletem a espécie animal da qual descende, podendo adquirir poderes de Trauma.<br>
+                        </p>
+                        <span>
+                        20 PV base; 15 PE base; 10 MD base.<br>
+                        4 pontos de Traços.
+                        </span>
+                        <button class="btn botao-escolher" onclick="raceChose(1)">Escolher</button>
+                    </div>
+                </div>
+                <div class="card-raca">
+                    <button class="botao-raca">VAMPIRO</button>
+                    <div class="detalhes-raca">
+                        <div class="ornamentos-cantos">
+                            <img src="img/corner.svg" class="ornamento-canto canto-sup-esq" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-sup-dir" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-inf-esq" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-inf-dir" alt="">
+                        </div>
+                        <h2 class="title">VAMPIRO</h2>
+                        <p> 
+                            &nbsp&nbsp&nbsp&nbspÁgeis, habilidosos, perigosos.<br>
+                            Vampiros são predadores naturalmente adaptados ao combate e à sobrevivência. Possuem um par de asas semelhantes às de morcegos, que podem ser recolhidas ao longo do corpo e permitem o voo e rápida corrida. São, em sua maioria, mais teimosos, rebeldes e difíceis de se lidar, sofrendo muito preconceito.<br>
+                            <br>
+                            Sua mobilidade é superior à humana, tendo +2 de mobilidade. Entretanto, sua resistência física é inferior à humana, possuindo -3 de defesa, não podendo adquirir Poderes de Trauma.
+                        </p>
+                        <span>
+                        10 PV base; 10 PE base; 22 MD base.<br>
+                        3 pontos de Traços.
+                        </span>
+                        <button class="btn botao-escolher" onclick="raceChose(2)">Escolher</button>
+                    </div>
+                </div>
+                <div class="card-raca">
+                    <button class="botao-raca">DEMÔNIO</button>
+                    <div class="detalhes-raca">
+                        <div class="ornamentos-cantos">
+                            <img src="img/corner.svg" class="ornamento-canto canto-sup-esq" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-sup-dir" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-inf-esq" alt="">
+                            <img src="img/corner.svg" class="ornamento-canto canto-inf-dir" alt="">
+                        </div>
+                        <h2 class="title">DEMÔNIO</h2>
+                        <p> 
+                            &nbsp&nbsp&nbsp&nbspFortes, resistentes, ameaçadores.<br>
+                            Demônios são humanoides semelhantes aos humanos, mas possuem características físicas que os distinguem, como chifres, pele ou olhos incomuns e outras particularidades. Sua constituição é naturalmente superior, tornando-os mais resistentes e capazes de suportar situações que seriam perigosas para outras espécies.<br>
+                            <br>
+                            Também são fisicamente mais fortes, possuindo +3 de Defesa Física. Entretanto, não podem adquirir Poderes de Trauma.
+                        </p>
+                        <span>
+                        20 PV base; 15 PE base; 20 MD base.<br>
+                        2 pontos de Traços.
+                        </span>
+                        <button class="btn botao-escolher" onclick="raceChose(3)">Escolher</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div id="escolhaDeOcupação">
+            <h1 class="big-title">Ocupações</h1>
+            <span class="text">&nbsp&nbsp&nbsp&nbspA Ocupação representa a vida, profissão ou experiência que o personagem possuía antes ou durante os acontecimentos da campanha. Cada ocupação concede perícias e habilidades relacionadas à sua área de conhecimento.</span>
+            <div id="ocupaçõesContainer"></div>
+        </div>
+        <div id="escolhaDeOrigem">
+            <div>
+                <h1 class="big-title">Origens</h1>
+                <span class="text" style="font-size: 10px; max-width: 300px; margin-top: 29px; display: none;">&nbsp&nbsp&nbsp&nbspA Origem representa as circunstâncias que moldaram o personagem antes da campanha. Ela pode representar sua criação, condição de vida ou acontecimentos que marcaram sua história.<br>&nbsp&nbsp&nbsp&nbsp Além de representar o passado do personagem, a Origem pode conceder acessos, contatos e conhecimentos que façam sentido com sua história.</span>
+            </div>
+            <div id="origensContainer"></div>
+        </div>
+        <div id="escolhasDeMagia">
+            <div id="escolhaDeTipoMagico">
+                <h3 class="title">Tipo</h3>
+                <div class="types">
+                    <div class="card-tipo" onclick="typeChose(0)"><img src="img/alma.svg" alt=""></div>
+                    <div class="card-tipo" onclick="typeChose(1)"><img src="img/energia.svg" alt=""></div>
+                    <div class="card-tipo" onclick="typeChose(2)"><img src="img/corpo.svg" alt=""></div>
+                </div>
+                <div class="info-tipo">
+                    <div style="display: flex;align-items: flex-end;justify-content: space-between;flex-direction: row-reverse;">
+                        <h2 class="title" id="typeName">Tipo</h2>
+                        <p class="text" id="typeDescription">Manifestação do ser</p>
+                    </div>
+                    <hr>
+                    <p class="text sm" id="typeBonus">Seu tipo define suas formas de uso de magia, seus focos e aprimoramentos, além de definir quem você é ao usar magia.</p>
+                    <button class="btn" id="typeConfirm" style="display: none;" onclick="typeConfirmF()">Escolher</button>
+                </div>
+
+            </div>
+            <div id="escolhaDeFocoMagico">
+                <div style="display: flex; justify-content: space-between;" id="focoTop">
+                    <h2 class="title">Focos</h2>
+                    <div style="display: flex;flex-direction: row;align-items: center;width: 47px;">
+                        <h2 class="title" id="pts">1</h2>
+                        <short class="MagiaFicha ConhecimentoMagico" id="ptsTxt">pontos <span class="icon-svg" style="--icone: url('img/conhecimentoPts.svg')"></span> </short>
+                    </div>
+
+                </div>
+                <div class="focos">
+                    <div class="card-foco foco-sup-esq" onclick="focoChose(0)"><img src="img/alma.svg" alt=""><span id="Suporte">0</span></div>
+                    <div class="card-foco foco-sup-dir" onclick="focoChose(1)"><img src="img/alma.svg" alt=""><span id="Controle">0</span></div>
+                    <div class="card-foco foco-inf-esq" onclick="focoChose(2)"><img src="img/alma.svg" alt=""><span id="Elemental">0</span></div>
+                    <div class="card-foco foco-inf-dir" onclick="focoChose(3)"><img src="img/alma.svg" alt=""><span id="Dinamico">1</span></div>
+
+                    <button class="botao-fechar-foco" onclick="focoClose()">Continuar</button>
+                </div>
+                <div id="foco-info-box">
+                    <div class="info-foco">
+                        <div style="display: flex;align-items: flex-end;justify-content: space-between; flex-direction: row-reverse;">
+                            <h2 class="title" id="focoName"></h2> <div class="botoes-foco">
+                                <button class="botao-foco" onclick="removeMagicPt()">-</button>
+                                <button class="botao-foco" onclick="putMagicPt()">+</button>
+                            </div>
+                        </div>
+                        <hr id="fH" style="display: none;">
+                        <p class="text" id="focoDescription"></p>
+                                    
+                        <p class="text sm" id="focoEx"></p>
+                    </div>
+                    <div class="elementos-do-tipo">
+                        <hr>
+                        <span>
+                            <span class="info-elementos-do-tipo">
+                                <short class="MagiaFicha ConhecimentoMagico top"><span class="icon-svg" style="--icone: url('img/star (1).svg')"></span></short> : 1 elemento Simples; 
+                            </span><br>
+                            <span class="info-elementos-do-tipo">
+                                <short class="MagiaFicha ConhecimentoMagico top"><span class="icon-svg" style="--icone: url('img/star (2).svg')"></span></short> : 1 elemento avançado; 
+                            </span><br>
+                            <span class="info-elementos-do-tipo">
+                                <short class="MagiaFicha ConhecimentoMagico top"><span class="icon-svg" style="--icone: url('img/star (3).svg')"></span></short> : 1 elemento simples e 1 avançado; 
+                            </span><br>
+                            <span class="info-elementos-do-tipo">
+                                <short class="MagiaFicha ConhecimentoMagico top"><span class="icon-svg" style="--icone: url('img/star (4).svg')"></span></short> : 2 elementos simples; 
+                            </span><br>
+                            <span class="info-elementos-do-tipo">
+                                <short class="MagiaFicha ConhecimentoMagico top"><span class="icon-svg" style="--icone: url('img/star (6).svg')"></span></short> : 2 elementos avançados;
+                            </span>
+                                
+                        </span>
+                    </div>
+                </div>
+                <button class="btn botao-contorno" id="foco-next-btn" style="display: none;">Próximo</button>
+            </div>
+            <div id="elementos">
+                <div class="titulo-elementos">
+                    <h2 class="title">Elementos - <span class="title" id="element-points">0</span></h2>
+                    <p class="text sm" style="width: 148px; text-align: end;margin: 0 0 16px 0;">Os elementos são as forças matrizes do mundo, divididos em simples e avançados.</p>
+                </div>
+                <div class="elements">
+                    <div class="elementos-simples-titulo">
+                        <h3 class="title">Simples</h3>
+                        <hr>
+                    </div>
+                    <div class="elementos-simples">
+                        <button class="card-elemento" onclick="elementChose(0)"><img src="img/elemento (3).svg" alt=""></button>
+                        <button class="card-elemento" onclick="elementChose(1)"><img src="img/elemento (4).svg" alt=""></button>
+                        <button class="card-elemento" onclick="elementChose(2)"><img src="img/elemento (1).svg" alt=""></button>
+                        <button class="card-elemento" onclick="elementChose(3)"><img src="img/elemento (2).svg" alt=""></button>
+                        <button class="card-elemento" onclick="elementChose(4)"><img src="img/elemento (5).svg" alt=""></button>
+                        <button class="card-elemento" onclick="elementChose(5)"><img src="img/elemento (6).svg" alt=""></button>
+                        <button class="card-elemento" onclick="elementChose(6)"><img src="img/elemento (7).svg" alt=""></button>
+                    </div>
+                    <div class="elementos-avancados-titulo">
+                        <h3 class="title">Avançados</h3>
+                        <hr>
+                    </div>
+                    <div class="elementos-avancados">
+                        <button class="card-elemento" onclick="elementChose(7)"><img src="img/elemento (1).svg" alt=""></button>
+                        <button class="card-elemento" onclick="elementChose(8)"><img src="img/elemento (2).svg" alt=""></button>
+                        <button class="card-elemento" onclick="elementChose(9)"><img src="img/elemento (3).svg" alt=""></button>
+                    </div>
+                </div>
+                <div class="elementos-info-box">
+                    <div class="elementos-info">
+                        <div class="title-box">
+                            <img src="img/hr.svg" alt="">
+                            <h3 class="title" id="element-title"></h3>
+                            <img src="img/hr.svg" class="reverse" alt="">
+                        </div>
+                        <button class="btn botao-contorno" id="elementos-next-btn" onclick="elementNext()">Próximo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="escolhaDePericia">
+            <header>
+                <h2 class="big-title">Perícias</h2>
+                <div id="lvSelect">
+                    <p class="title" style="height: 49px; font-size: 65px; text-align: end;">Nível</p>
+                    <div id="lvSelectContent">
+                        <button onclick="levelSelect('-')">-</button>
+                        <p id="lvSelectNumber">1</p>
+                        <button onclick="levelSelect('+')">+</button>
+                    </div>
+                </div>
+            </header>
+
+            <div id="escolhaDePericia-Content">
+                <div id="perPlaces">
+                    <div id="perGrid">
+                        <div class="linha-pericias">
+                            <div class="titulo-linha-pericias">5</div>
+                            <div class="place" id="place1"></div>
+                            <div class="place" id="place2"></div>
+                            <div class="place" id="place3"></div>
+                            <div class="place" id="place4"></div>
+                            <div class="place" id="place5"></div>
+                        </div>
+                        <div class="linha-pericias">
+                            <div class="titulo-linha-pericias white">4</div>
+                            <div class="place" id="place6"></div>
+                            <div class="place" id="place7"></div>
+                            <div class="place" id="place8"></div>
+                            <div class="place" id="place9"></div>
+                            <div class="place" id="place10"></div>
+                        </div>
+                        <div class="linha-pericias">
+                            <div class="titulo-linha-pericias">3</div>
+                            <div class="place" id="place11"></div>
+                            <div class="place" id="place12"></div>
+                            <div class="place" id="place13"></div>
+                            <div class="place" id="place14"></div>
+                            <div class="place" id="place15"></div>
+                        </div>
+                        <div class="linha-pericias">
+                            <div class="titulo-linha-pericias white">2</div>
+                            <div class="place" id="place16"></div>
+                            <div class="place" id="place17"></div>
+                            <div class="place" id="place18"></div>
+                            <div class="place" id="place19"></div>
+                            <div class="place" id="place20"></div>
+                        </div>
+                        <div class="linha-pericias">
+                            <div class="titulo-linha-pericias">1</div>
+                            <div class="place" id="place21"></div>
+                            <div class="place" id="place22"></div>
+                            <div class="place" id="place23"></div>
+                            <div class="place" id="place24"></div>
+                            <div class="place" id="place25"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="perLists" class="perList">
+                    <header>
+                        <section style="position: relative;">
+                            <p class="text" style="position: absolute; top: -4px;">Perícias</p>
+                            <h2 class="title">Físicas</h2>
+
+                        </section>
+
+                        <div>
+                            <button onclick="selectItemPlace(false)"><</button>
+                            <button onclick="selectItemPlace(true)">></button>
+                        </div>
+                    </header>
+
+                    <div id="perListFisicas" class="linha-vagas">
+                        <div class="item" aria-value="força"><h2>Força</h2></div>
+                        <div class="item texto-pequeno" aria-value="constituição"><h2>Constituição</h2></div>
+                        <div class="item" aria-value="luta"><h2>Luta</h2></div>
+                        <div class="item" aria-value="pontaria"><h2>Pontaria</h2></div>
+                    </div>
+                    
+                    <div id="perListArmas" class="linha-vagas">
+                        <div class="item texto-pequeno" aria-value="armas_brancas"><h2>Armas Brancas</h2></div>
+                        <div class="item" aria-value="pistolas"><h2>Pistolas</h2></div>
+                        <div class="item" aria-value="rifle"><h2>Rifle</h2></div>
+                        <div class="item texto-pequeno" aria-value="longo_alcance"><h2>Longo Alcance</h2></div>
+                        
+                    </div>
+                    <div id="perListFisicas2" class="linha-vagas">
+                        <div class="item" aria-value="destreza"><h2>Destreza</h2></div>
+                        <div class="item" aria-value="acrobacia"><h2>Acrobacia</h2></div>
+                        <div class="item texto-pequeno" aria-value="furtividade"><h2>Furtividade</h2></div>
+                        <div class="item" aria-value="pilotagem"><h2>Pilotagem</h2></div>
+                    </div>
+    
+                    <div id="perListSociais" class="linha-vagas">
+                        <div class="item" aria-value="conversação"><h2>Conversação</h2></div>
+                        <div class="item texto-pequeno" aria-value="intimidação"><h2>Intimidação</h2></div>
+                        <div class="item" aria-value="psicologia"><h2>Psicologia</h2></div>
+                    </div>
+                    
+                    <div id="perListInvestigacao" class="linha-vagas">
+                        <div class="item" aria-value="percepção"><h2>Percepção</h2></div>
+                        <div class="item" aria-value="crime"><h2>Crime</h2></div>
+                        <div class="item" aria-value="pesquisar"><h2>Pesquisar</h2></div>
+                        <div class="item" aria-value="tecnologia"><h2>Tecnologia</h2></div>
+                        <div class="item" aria-value="mecanica"><h2>Mecânica</h2></div>
+                        <div class="item texto-pequeno" aria-value="sobrevivencia"><h2>Sobrevivência</h2></div>
+                    </div>
+        
+                    <div id="perListConhecimento" class="linha-vagas">
+                        <div class="item texto-pequeno" aria-value="artes"><h2>Artes</h2></div>
+                        <div class="item texto-pequeno" aria-value="atualidades"><h2>Atualidades</h2></div>
+                        <div class="item" aria-value="ciencia"><h2>Ciências</h2></div>
+                        <div class="item" aria-value="humanas"><h2>Humanas</h2></div>
+                        <div class="item" aria-value="burocracia"><h2>Burocracia</h2></div>
+                        <div class="item" aria-value="medicina"><h2>Medicina</h2></div>
+                    </div>
+        
+                    <div id="perListMentais" class="linha-vagas">
+                        <div class="item" aria-value="vontade"><h2>Vontade</h2></div>
+                        <div class="item" aria-value="ocultismo"><h2>Ocultismo</h2></div>
+                        <div class="item" aria-value="magia"><h2>Magia</h2></div>
+                        <div class="item" aria-value="sorte"><h2>Sorte</h2></div>
+                    </div>
+                </div>
+                <button class="btn" id="pr-next-btn" style="display: none;" onclick="finishPer()">Próximo</button>
+            </div>
+        </div>
+    </div>
+    
+<div id="game">
+    <button id="enterPer" onclick="enterPer()">Abrir Perícias e Status</button>
+
+  <!-- ================= MULTI TASK ================= -->
+  <div id="multiTask">
+    <header>
+      <button id="MobileMTBtn">
+        Magias / Rituais
+        <img src="img/menu.svg" alt="" class="aba-icone-menu">
+      </button>
+      <div id="mt-menu">
+        <button class="aba-botao active" onclick="gameHabaSel(0, this)" style="font-size: 10px; overflow: clip;">Magias / Rituais</button>
+        <div class="linha-curta"></div>
+        <button class="aba-botao" onclick="gameHabaSel(1, this)">Habilidades</button>
+        <div class="linha-curta"></div>
+        <button class="aba-botao" onclick="gameHabaSel(2, this)">Inventário</button>
+        <div class="linha-curta"></div>
+        <button class="aba-botao" onclick="gameHabaSel(3, this)">Rolagens</button>
+        <div class="linha-curta"></div>
+        <button class="aba-botao" onclick="gameHabaSel(4, this)">Personagem</button>
+        <div class="linha-curta"></div>
+        <button class="aba-botao" onclick="gameHabaSel(5, this)">Diário*</button>
+        <div class="linha-curta"></div>
+        <button class="aba-botao" onclick="save()">Salvar</button>
+        <div class="line"></div>
+        <button class="aba-botao last" onclick="gameHabaSel(6, this)">Opções</button>
+      </div>
+    </header>
+
+    <main style="height: 100%;">
+      <!-- ============ MAGIAS ============ -->
+      <div class="aba-conteudo active" id="magias-content">
+        <h3 class="title">Magias & Rituais</h3>
+        <div class="magias-content"></div>
+
+        <div class="centralizado" style="justify-content: flex-end;">
+          <button class="btn" onclick="startMagicCreation()">+</button>
+        </div>
+      </div>
+
+      <!-- ============ HABILIDADES ============ -->
+      <div class="aba-conteudo" id="habilidades-content" style="display: none;">
+        <h3 class="title">Habilidades</h3>
+        <div class="habilidades-content"></div>
+
+        <div class="centralizado">
+          <button class="btn" onclick="startAbilityCreation()">+</button>
+        </div>
+      </div>
+
+      <!-- ============ INVENTÁRIO ============ -->
+      <div class="aba-conteudo" id="inventario-content" style="display: none; overflow-y: auto;">
+        <div class="lado-inventario">
+          <div style="display: flex; height: 100%; flex-direction: column;">
+            <p class="text" style="margin-left: 1em;">Inventário</p>
+            <div id="inventory"></div>
+            <button onclick="startItemCreation()">+</button>
+          </div>
+
+          <div style="width: -webkit-fill-available; width: -webkit-fill-available; height: calc(97% - 2em - 2px); display: flex; flex-direction: column;">
+            <p class="text">Usando</p>
+            <textarea id="useInput" style="resize: none;" placeholder="Escreva aqui ..."></textarea>
+
+            <p class="text">Arma</p>
+            <div class="area-arma">
+              <p class="text pre">Adicione uma arma clicando no Inventário</p>
+              <p class="text pre">+</p>
+            </div>
+
+            <p class="text">Peso</p>
+            <div class="area-peso" onclick="document.getElementById('additional-weight-panel').style.display = 'flex'; document.getElementById('additionalWeightInput').value = ficha.inventario.additionalWeight;">
+              <p class="text sm" id="pesoAddDisplay">/0</p>
+              <h2 class="title" id="pesoDisplay">0</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="lado-inventario d">
+          <p class="text">Guardados</p>
+          <div id="guardados"></div>
+        </div>
+      </div>
+
+      <!-- ============ ROLAGENS ============ -->
+      <div class="aba-conteudo" id="dados-content" style="display: none;">
+          <h3 class="title">Rolagem de Dado</h3>
+          <input type="text" id="diceInput" class="dice">
+          <button class="btn" id="diceBtnRoll" onclick="rollDice()">Rolar Dado</button>        
+          <p class="text">Os padrões de escrita de dados são: 'd' para dado e '+' ou '-' para modificadores. Ex: 2d20+5, 1d12-2, 1d6+1d4.</p>
+      </div>
+
+      <!-- ============ PERSONAGEM ============ -->
+      <div class="aba-conteudo" id="personagem-content" style="display: none;">
+          <div class="personagem-content">
+              <div class="personagem-info-basica">
+                <div>
+                    <h3 class="title">Personagem</h3>
+                    <hr style="margin-bottom: 50px;">
+                    <p><strong>Nome:</strong> <span id="personagem-nome"></span></p>
+                    <p><strong>Idade:</strong> <span id="personagem-idade"></span></p>
+                    <p><strong>Data de Nascimento:</strong></p> <span id="personagem-nascimento"></span>
+                    <p><strong>Raça:</strong> <span id="personagem-raça"></span></p>
+                    <p><strong>Ocupação:</strong></p> <span id="personagem-ocupação"></span>
+                    <p><strong>Origem:</strong></p> <span id="personagem-origem"></span>
+                    <div id="informações-magicas" style="display: none;">
+                        <p><strong>Tipo:</strong> <span id="personagem-tipo"></span></p>
+                        <p><strong>Foco:</strong> <span id="personagem-foco"></span></p>
+                    </div>
+                    
+                </div>
+                <button class="btn" id="editarPericiasBtn">Editar perícias</button>
+                
+
+            </div>
+            <div class="personagem-biografia">
+                <div class="divMark" >
+                    <h2 class="text">Biografia</h2>
+
+                    <button class="btn" onclick="ChangeBiogrMode()" id="bioStateBtn">Fechar</button>
+                </div>
+                <div id="bio-content">
+                    <label for="personagem-familia">Família:</label>
+                    <textarea id="personagem-familia" class="biografia-input" rows="2"></textarea>
+                    <label for="personagem-gostos">Gostos:</label>
+                    <textarea id="personagem-gostos" class="biografia-input" rows="2"></textarea>
+                    <label for="personagem-desgostos">Desgostos:</label>
+                    <textarea id="personagem-desgostos" class="biografia-input" rows="2"></textarea>
+                    <label for="personagem-medos">Medos:</label>
+                    <textarea id="personagem-medos" class="biografia-input" rows="2"></textarea>
+                    <label for="personagem-contatos">Contatos Próximos:</label>
+                    <textarea id="personagem-contatos" class="biografia-input" rows="2"></textarea>
+                    <label for="personagem-historia">História:</label>
+                    <textarea id="personagem-historia" class="biografia-input" rows="5"></textarea>
+                    <label for="personagem-comportamento">Comportamento:</label>
+                    <textarea id="personagem-comportamento" class="biografia-input" rows="3"></textarea>
+                </div>
+                    <div class="divMark" >
+                    <h2 class="text">Outros</h2>
+                    <button class="btn" onclick="ChangeOtherMode()" id="otherStateBtn">Fechar</button>
+                </div>
+                <div id="other-content">
+                    <label for="personagem-dinheiro">Dinheiro:</label>
+                    <textarea id="personagem-dinheiro" class="biografia-input" rows="1"></textarea>
+                    <label>Traumas</label>
+                    <div id="traumas-content"></div>
+                    <br>
+                    <button class="btn" onclick="startTraumaCreation()">+</button>
+                        
+                </div>
+            </div>
+        </div>
+      </div>
+
+      <!-- ============ Diario ============ -->
+
+      
+      <div class="aba-conteudo" id="diario-content" style="display: none;align-items: center;">
+        <h3 class="title">Diário</h3>
+        <p class="text">*Removido por tempo indeterminado</p>
+      </div>
+
+      <!-- ============ OPÇÕES ============ -->
+       <div class="aba-conteudo" id="options-content" style="display: none;">
+            <h3 class="title">Opções</h3>
+            <div id="options-container">
+                <p>Papel de Parede</p>
+                <div class="flex" id="fundos-botoes"></div>
+                <p>Interface</p>
+                <div class="flex">
+                    <button class="btn" onclick="turnStatusMod()">Modificador Status</button>
+                    <button class="btn" onclick="turnPerTranslucid()" id="translucidPerBtn">Perícias translúcidas (off)</button>
+                </div>
+                <p>Personalização</p>
+                <div class="flex">
+                    <div class="testeDiv">
+                        <button class="btn" onclick="turnPerBlur()" id="blurPerBtn">Blur nas perícias (off)</button>
+                        <button class="btn" style="padding: 2px; margin: 0;" onclick="document.getElementById('perBlurOpt').style.display = 'flex'">☰</button>
+                        <div class="teste" id="perBlurOpt">
+                            <input type="range" id="perBlurInput" min="1" max="15">
+                            <button id="blurInputBack" onclick="document.getElementById('perBlurOpt').style.display = 'none'">></button>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <p>Imagem</p>
+                <div>
+                    <input class="input" type="text" id="image-field">
+                </div>
+                
+                <p>Dados</p>
+                <button class="btn" id="changeAutoSaveBtn" onclick="changeAutoSave()">Salvamento Automático Desligado</button>
+                <button class="btn" id="changeFastLoginBtn" onclick="changeFastLogin()">Carregamento Rápido Desligado</button>
+                <button class="btn" onclick="baixarObjetoComoJSON(ficha, 'ficha_save')">Exportar Ficha</button>
+
+                <p>Mods</p>
+                <button class="btn" onclick="openModsMenu()">Gerenciar Mods</button>
+            </div>
+       </div>
+      
+    </main>
+  </div>
+
+  <div id="periciasDisplayer">
+    <button class="botao-fechar-pericias" onclick="closePer()">x</button>
+    <div id="perTop">
+        <div id="playerImg">
+        </div>
+        <div id="statusModifierEdit">
+            <button onclick="changestatusModifier(1)" id="1-dM" class="botao-modificador-dado btn white on">1</button>
+            <button onclick="changestatusModifier(5)" id="5-dM" class="botao-modificador-dado btn white">5</button>
+            <button onclick="changestatusModifier(10)" id="10-dM" class="botao-modificador-dado btn white">10</button>
+            <button onclick="changestatusModifier(50)" id="50-dM" class="botao-modificador-dado btn white">50</button>
+        </div>
+        <div class="bloco-barra">
+            <div id="hpBar" class="barra">
+                <div class="barra-interna">
+                    <p id="hpValue">10</p>
+                </div>
+                <div id="hpBarFill" class="barra-preenchimento"></div>
+            </div>
+            <div class="botoes-status">
+                <button class="botao-barra" onclick="changeStatusValue('-', 'vida')"><</button>
+                <button class="botao-barra" onclick="changeStatusValue('+', 'vida')">></button>
+            </div>
+        </div>
+        <div class="bloco-barra">
+            <div id="peBar" class="barra">
+                <div class="barra-interna">
+                    <p id="epValue"></p>
+                </div>
+                <div id="peBarFill" class="barra-preenchimento"></div>
+            </div>
+            <div class="botoes-status">
+                <button class="botao-barra" onclick="changeStatusValue('-', 'energia')"><</button>
+                <button class="botao-barra" onclick="changeStatusValue('+', 'energia')">></button>
+            </div>
+        </div>
+        <div class="bloco-barra">
+            <div id="spBar" class="barra">
+                <div class="barra-interna">
+                    <p id="spValue"></p>
+                </div>
+                <div id="spBarFill" class="barra-preenchimento"></div>
+            </div>
+            <div class="botoes-status">
+                <button class="botao-barra" onclick="changeStatusValue('-', 'medo')"><</button>
+                <button class="botao-barra" onclick="changeStatusValue('+', 'medo')">></button>
+            </div>
+        </div>
+        <div id="custom-status-container" style="width: 100%;"></div>
+
+        <div id="condicoes-status">
+            <button id="condicoes-botao" class="botao-condicoes" onclick="abrirCondicoes()" title="Ver e editar condições (queimando, caído, cego…)">
+                <span class="condicoes-icone">☠</span> Condições <span id="condicoes-contagem"></span>
+            </button>
+            <div id="condicoes-emblemas"></div>
+        </div>
+
+        <div id="modificadores">
+        </div>
+
+        <div id="vantagens">
+            <h2 class="title" style="font-size: 50px; transform: translateY(-14px);">Vantagem</h2>
+            <button class="botao-barra" onclick="diminuirVantagem()">-</button>
+            <dice class="white" id="dadoVantagem" data-dice></dice>
+            <button class="botao-barra" onclick="aumentarVantagem()">+</button>
+        </div>
+    </div>
+
+    <div id="pericias-display"></div>
+  </div>
+    </div>
+  </div>
+
+    <div id="tooltip" class="tooltip">
+        <div>
+            <div class="title"></div>
+            <span class="subtitle"></span>
+        </div>
+        <hr>
+        <div style="display: flex; align-items: flex-end; flex-direction: column;">
+            <p class="text"></p>
+            <p class="text sm"></p>
+        </div>
+        <div style="display: flex; align-items: start;"></div>
+    </div>
+    <div id="element-tooltip"></div>
+
+    <div id="dice-multiplier-panel" class="panel" style="display: none;">
+        <div class="box">
+            <p class="botao-sair" onclick="closeDiceMultiplierPanel()">x</p>
+            <p class="text" style="color: white;">Quantos dados?</p>
+            <div id="dice-multiplier-options"></div>
+        </div>
+    </div>
+
+    <div id="additional-weight-panel" class="panel" style="display: none;">
+        <div class="box">
+            <p class="botao-sair" onclick="const panel = document.getElementById('additional-weight-panel').style.display = 'none';">x</p>
+            <p class="text" style="color: white;">Editar Peso Adicional</p>
+            <input type="number" id="additionalWeightInput" class="input" placeholder="Novo peso">
+            <button class="btn" onclick="renderMaxWeight()">Salvar</button>
+        </div>
+    </div>
+
+    <div id="divDeRolagem" onclick="hideDiceResult()">
+            <div>
+                <h1 id="resultadoFinalDeRolagem" class="title"></h1>
+                <span id="descriçãoDeRolagem" class="text sm">--</span>
+                <p id="rollResultTypeBackText">Clique em qualquer lugar para voltar.</p>
+            </div>
+    </div>
+
+    <div id="periciasEditorBox">
+        <div class="conteudo-editor-pericias">
+            <h2 class="title">Editar Perícias</h2>
+            <button class="botao-fechar-caixa" onclick="salvarPericiasEditadas(), salvarStatusMaxEditados()">Salvar e Voltar</button>
+        </div>
+            <div id="periciasEditor"></div>
+            <div id="statusMaxEditor"></div>
+    </div>
+
+</div>
+
+<div id="loadingScream" >
+    <p class="text">Carregando...</p>
+    <img src="img/medo.svg" id="loadingScreamIcon">
+</div>
+
+
+    <script src="rules.js"></script>
+    <script src="changeLog.js"></script>
+    <script src="tooltip.js"></script>
+    <script src="ficha.js"></script>
+    <script src="pericias.js"></script>
+    <script src="script.js"></script>
+    <script src="rolagem.js"></script>
+    <script src="listas.js"></script>
+    <script src="inventory.js"></script>
+    <script src="options.js"></script>
+    <script src="mods.js"></script>
+    <script src="game.js"></script>
+    <script type="module" src="rooms.js"></script>
+</body>
+</html>
+</body>
+</html>
+
