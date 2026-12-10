@@ -2178,7 +2178,7 @@ function boot() {
 
   // aba "Sala" dentro do jogo
   const menu = document.getElementById('mt-menu');
-  const area = document.querySelector('#multiTask > #main');
+  const area = document.querySelector('#multiTask > #main, #multiTask > main');
   if (menu && area) {
     salaContent = h('div', { class: 'aba-conteudo', id: 'sala-content' });
     area.append(salaContent);
