@@ -497,6 +497,17 @@ async function sairDaConta() {
   uid = auth.currentUser.uid;
 }
 
+// ---------------------------------------------------------------- link de convite
+// O link abre o site com ?sala=CÓDIGO; depois que o jogador carrega a ficha, ele é convidado a entrar.
+const linkDeConvite = code => location.origin + location.pathname + '?sala=' + code;
+
+function copiarConvite() {
+  const link = linkDeConvite(state.code);
+  const ok = () => toast('Link de convite copiado');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, () => prompt('Copie o link de convite:', link));
+  else prompt('Copie o link de convite:', link);
+}
+
 // Outro aparelho vira mestre informando o código de mestre da sala
 async function claimMaster(codeRaw, secretRaw) {
   const code = cleanCode(codeRaw), secret = cleanSecret(secretRaw);
@@ -2133,6 +2144,7 @@ function masterRoomView() {
       h('button', { class: 'sala-botao', onclick: masterHome }, '← Salas'),
       h('div', {}, h('div', { class: 'sala-discreto' }, (state.meta && state.meta.name) || 'Mesa'), h('div', { class: 'sala-codigo' }, state.code)),
       h('button', { class: 'sala-botao', onclick: () => navigator.clipboard && navigator.clipboard.writeText(state.code).then(() => toast('Código copiado')) }, 'Copiar código'),
+      h('button', { class: 'sala-botao', onclick: copiarConvite }, 'Copiar convite'),
       h('div', { class: 'sala-expandir' }),
       h('label', { class: 'sala-discreto' }, 'Passo dos botões − / + '), step,
       h('button', { class: 'sala-botao', onclick: closeMaster }, 'Fechar')),
@@ -2191,6 +2203,22 @@ function boot() {
 
   wrapRolls();
   setInterval(() => { pushPlayer().catch(() => {}); }, 5000);
+
+  // convite: abre o site com ?sala=CÓDIGO e pergunta se quer entrar quando a ficha estiver carregada
+  const convite = cleanCode(new URLSearchParams(location.search).get('sala'));
+  if (convite && CFG_OK) {
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignora */ }
+    toast('Convite para a sala ' + convite + '. Carregue sua ficha para entrar.');
+    const t = setInterval(async () => {
+      const game = document.getElementById('game');
+      if (!ficha || !ficha.nome || !game || getComputedStyle(game).display === 'none') return;
+      clearInterval(t);
+      if (state.role === 'player' && state.code === convite) return;
+      if (!confirm('Entrar na sala ' + convite + ' com o personagem ' + ficha.nome + '?')) return;
+      try { await joinAsPlayer(convite); renderPlayerSala(); toast('Você entrou na sala ' + state.code); }
+      catch (e) { toast(friendly(e)); }
+    }, 1500);
+  }
 
   // reconecta sozinho à última sala quando a ficha já estiver carregada
   const saved = lsGet(LS_PLAYER, null);

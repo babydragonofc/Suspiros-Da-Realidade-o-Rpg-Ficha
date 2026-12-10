@@ -15,6 +15,7 @@ const changeLog = [
             add: [
                 "Biblioteca de magias e rituais no painel de criar magia (aba Biblioteca, como a de itens): busca, filtro por tipo e botão para adicionar à ficha. A lista `bibliotecaMagias` no fim de listas.js está vazia, pronta para preencher",
                 "Conta Google para o mestre (Sala do Mestre → Conta do mestre): as salas passam a ser da conta e abrem em qualquer aparelho, mesmo depois de limpar os dados do navegador",
+                "Botão Copiar convite na sala do mestre: o link abre o site e convida o jogador a entrar na sala depois de carregar a ficha",
                 "Botão Usar em cada magia, ritual e habilidade: gasta PV e PE e aumenta o Medo (que começa em 0 e sobe até o máximo). Avisa se faltar PV ou PE",
                 "Magias, rituais e habilidades agora têm custo de PV, PE e Medo, na criação e na edição",
                 "Rituais ganham a cor do elemento escolhido na carta e mostram \"Ritual de (elemento)\"; o elemento selecionado fica destacado na criação",
