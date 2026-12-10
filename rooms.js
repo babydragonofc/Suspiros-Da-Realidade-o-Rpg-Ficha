@@ -2108,7 +2108,7 @@ function masterHome() {
             try { const c = await claimMaster(salaIn.value, segIn.value); await enter(c); }
             catch (e) { say(friendly(e), true); }
           } }, 'Entrar'))),
-      h('p', { class: 'sala-discreto' }, 'Sem conta Google, cada aparelho entra com um login anônimo. Para continuar mestrando depois de limpar os dados do site, ou em outro aparelho, entre com a conta Google ou use o código de mestre da sala.')));
+      h('p', { class: 'sala-discreto' }, 'Sem conta Google, cada aparelho entra com um login anônimo. Para continuar mestrando depois de limpar os dados do site, ou em outro aparelho, entre com a conta Google ou use o código de mestre da sala. (Versão do site: ' + (typeof siteVersion !== 'undefined' ? siteVersion : '?') + ')')));
 }
 
 function masterRoomView() {
