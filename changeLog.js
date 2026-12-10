@@ -7,6 +7,29 @@ let fichaComPericiasAntigas = false;
 //LEMBRAR DE TROCAR A VERSÃO EM rules.js! Tapada
 const changeLog = [
     {
+        title: "Inventário redesenhado, cor dos rituais e Biblioteca",
+        version: "1.1.5.3",
+        release: "09/12/2026",
+        content: "Inventário mais espaçoso, rituais coloridos pelo elemento e uma nova aba de Biblioteca de magias e rituais.",
+        changes: {
+            add: [
+                "Biblioteca de magias e rituais no painel de criar magia (aba Biblioteca, como a de itens): busca, filtro por tipo e botão para adicionar à ficha. A lista `bibliotecaMagias` no fim de listas.js está vazia, pronta para preencher",
+                "Conta Google para o mestre (Sala do Mestre → Conta do mestre): as salas passam a ser da conta e abrem em qualquer aparelho, mesmo depois de limpar os dados do navegador",
+                "Botão Usar em cada magia, ritual e habilidade: gasta PV e PE e aumenta o Medo (que começa em 0 e sobe até o máximo). Avisa se faltar PV ou PE",
+                "Magias, rituais e habilidades agora têm custo de PV, PE e Medo, na criação e na edição",
+                "Rituais ganham a cor do elemento escolhido na carta e mostram \"Ritual de (elemento)\"; o elemento selecionado fica destacado na criação",
+                "Os itens do inventário mostram o peso (e o tipo, nas armas) direto no card"
+            ],
+            remove: [
+            ],
+            fixes: [
+                "Inventário em três colunas que preenchem toda a área, com mais espaço entre os itens",
+                "Itens guardados agora têm o mesmo tamanho dos itens do inventário e não encolhem",
+                "Criar ritual: os botões de elemento não funcionavam (função ausente) e a troca entre as abas Magia e Ritual dava erro"
+            ]
+        }
+    },
+    {
         title: "Condições na ficha e criador de fundos",
         version: "1.1.5.2",
         release: "28/11/2026",

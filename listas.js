@@ -44,12 +44,20 @@ function renderMagias() {
         if (magic.isFavorite) {
             frontSide.classList.add('favoritado'); // Add a class for styling favorited items
         }
+        aplicarCorDoElemento(box, magic) // ritual: cor do elemento escolhido
 
         const magicNameEl = document.createElement('h2');
         magicNameEl.className = "title";
-        magicNameEl.style.color = "white";
         magicNameEl.textContent = magic.name;
         frontSide.appendChild(magicNameEl);
+
+        const info = elementosRitual[magic.data && magic.data.elemento]
+        if (info) {
+            const rotulo = document.createElement('span')
+            rotulo.className = 'rotulo-elemento'
+            rotulo.textContent = 'Ritual de ' + info.nome
+            frontSide.appendChild(rotulo)
+        }
 
         const magicDescriptionEl = document.createElement('p');
         magicDescriptionEl.className = "descricao-magia container-rolagem";
@@ -70,6 +78,8 @@ function renderMagias() {
         const btnsDiv = document.createElement('div');
         btnsDiv.className = "grupo-botoes";
         backSide.appendChild(btnsDiv);
+
+        btnsDiv.appendChild(botaoUsar(magic));
 
         if (magic.dice) {
             const rollBtn = document.createElement('button');
@@ -168,6 +178,8 @@ function renderHabilidades() {
         btnsDiv.className = "grupo-botoes";
         backSide.appendChild(btnsDiv);
 
+        btnsDiv.appendChild(botaoUsar(ability));
+
         if (ability.dice) {
             const rollBtn = document.createElement('button');
             rollBtn.className = 'btn';
@@ -231,15 +243,45 @@ function startMagicCreation() {
     magicName.value = ""
     magicDescription.value = ""
     magicDice.value = ""
+    preencherCusto('magic')
+    magicElement = undefined
+    setRitualElement(null)
+    createMagiaTab('magia')
 }
 
 var magicType = 'magia'
 var magicElement
 
+// Cores dos elementos de ritual: fundo, texto sobre o fundo
+const elementosRitual = {
+    medo:      { nome: 'Medo',      cor: '#bdffe1', texto: '#111' },
+    morte:     { nome: 'Morte',     cor: '#1f1f21', texto: '#fff' },
+    sangue:    { nome: 'Sangue',    cor: '#de0000', texto: '#fff' },
+    realidade: { nome: 'Realidade', cor: '#ffd900', texto: '#111' },
+    energia:   { nome: 'Energia',   cor: '#ff00ff', texto: '#fff' }
+}
+
 function createMagiaTab(tab) {
     magicType = tab
-    document.getElementById(tab + 'Tab').style.display = "flex"
-    document.getElementById(tab == 'ritual'? 'magia': 'ritual' + 'Tab').style.display = "none"
+    document.getElementById('ritualTab').style.display = tab == 'ritual' ? 'flex' : 'none'
+    document.getElementById('magiaTab').style.display = tab == 'ritual' ? 'none' : 'flex'
+}
+
+// Escolhe o elemento do ritual em criação e destaca o botão selecionado
+function setRitualElement(elemento) {
+    magicElement = elemento
+    document.querySelectorAll('#ritualTab .botao-elemento').forEach(b => {
+        b.classList.toggle('selecionado', b.dataset.elemento == elemento)
+    })
+}
+
+// Aplica a cor do elemento numa carta (variáveis lidas pelo CSS)
+function aplicarCorDoElemento(el, magic) {
+    const info = elementosRitual[magic.data && magic.data.elemento]
+    if (!info) return
+    el.classList.add('ritual')
+    el.style.setProperty('--cor-elemento', info.cor)
+    el.style.setProperty('--cor-texto-elemento', info.texto)
 }
 
 function createMagic(load = false) {
@@ -254,11 +296,16 @@ function createMagic(load = false) {
 
     if (!magicName.value || !magicDescription.value) return;
 
-    if (magicType == 'ritual') data = {tipo: magicType ,elemento: magicElement}
+    if (magicType == 'ritual' && !magicElement) {
+        notificar('Escolha o elemento do ritual.')
+        return
+    }
+    const data = magicType == 'ritual' ? { tipo: magicType, elemento: magicElement } : undefined
     const magicVar = {
         name: magicName.value,
         description: magicDescription.value,
         dice: magicDice.value,
+        custo: lerCusto('magic'),
         data: data,
         isFavorite: false
     };
@@ -280,6 +327,7 @@ function showMagicInfo(magic) {
         <input type="text" id="editMagicName" class="input" value="${magic.name}">
         <p class="text">Descrição:</p>
         <textarea id="editMagicDescription" class="input" style="resize: none;">${magic.description}</textarea>
+        ${camposCustoHtml('editMagic', magic.custo)}
     `;
     panelOpen(null, "Editar Magia", content);
 
@@ -296,6 +344,7 @@ function showMagicInfo(magic) {
     saveBtn.onclick = () => {
         magic.name = editMagicNameInput.value;
         magic.description = editMagicDescriptionInput.value;
+        magic.custo = lerCusto('editMagic');
         renderMagias();
         panelClose();
     };
@@ -359,19 +408,21 @@ function startAbilityCreation() {
     abilityName.value = "";
     abilityDescription.value = "";
     abilityDice.value = "";
+    preencherCusto('ability');
 }
 
 document.getElementById('abilityCreateBtn').addEventListener('click', function() {
-    createAbility(abilityName.value, abilityDescription.value, abilityDice.value, load = false)
+    createAbility(abilityName.value, abilityDescription.value, abilityDice.value, false, lerCusto('ability'))
     console.log("a")
 })
 
-function createAbility(nome, descricao, dado, load = false) {
+function createAbility(nome, descricao, dado, load = false, custo = null) {
     if(!nome&&!descricao) return;
     const abilityVar = {
         name: nome,
         description: descricao,
         dice: dado,
+        custo: custo || { pv: 0, pe: 0, md: 0 },
         isFavorite: false
     };
 
@@ -390,6 +441,7 @@ function showAbilityInfo(ability) {
         <p class="text">Descrição:</p>
         <textarea id="editAbilityDescription" class="input" style="resize: none;">${ability.description}</textarea>
         <p class="text">${ability.dice ? `Dado: ${ability.dice}` : ""}</p>
+        ${camposCustoHtml('editAbility', ability.custo)}
     `;
     panelOpen(null, "Editar Habilidade", content);
 
@@ -406,6 +458,7 @@ function showAbilityInfo(ability) {
     saveBtn.onclick = () => {
         ability.name = editAbilityNameInput.value;
         ability.description = editAbilityDescriptionInput.value;
+        ability.custo = lerCusto('editAbility');
 renderHabilidades();
         panelClose();
     };
@@ -1431,4 +1484,201 @@ function montarFormularioCondicoes() {
     linha.className = 'condicao-form-linha'
     linha.append(escolha, nomeLivre, turnos, adicionar)
     form.append(linha, descricao)
+}
+
+
+/* ==========================================================================
+   CUSTOS (PV, PE e Medo) E USO DE MAGIAS, RITUAIS E HABILIDADES
+   O custo fica em `custo: { pv, pe, md }`. PV e PE são gastos; o Medo começa
+   em 0 e sobe até o máximo.
+   ========================================================================== */
+const numeroCusto = v => Math.max(0, parseInt(v) || 0)
+
+function lerCusto(prefixo) {
+    const campo = id => { const el = document.getElementById(prefixo + id + 'Cust'); return el ? numeroCusto(el.value) : 0 }
+    return { pv: campo('PV'), pe: campo('PE'), md: campo('Md') }
+}
+
+function preencherCusto(prefixo, custo = {}) {
+    ;[['PV', 'pv'], ['PE', 'pe'], ['Md', 'md']].forEach(([id, chave]) => {
+        const el = document.getElementById(prefixo + id + 'Cust')
+        if (el) el.value = custo[chave] || ''
+    })
+}
+
+function textoDoCusto(custo) {
+    if (!custo) return ''
+    return [custo.pv && custo.pv + ' PV', custo.pe && custo.pe + ' PE', custo.md && custo.md + ' Medo'].filter(Boolean).join(' · ')
+}
+
+// Aplica o custo nos status do jogador. Retorna false (sem gastar nada) se não der.
+function usarCusto(nome, custo) {
+    custo = custo || {}
+    const s = ficha.status
+    const pv = numeroCusto(custo.pv), pe = numeroCusto(custo.pe), md = numeroCusto(custo.md)
+
+    if (pv > s.vida) { notificar('PV insuficiente para usar "' + nome + '" (custa ' + pv + ', você tem ' + s.vida + ').', 'erro'); return false }
+    if (pe > s.energia) { notificar('PE insuficiente para usar "' + nome + '" (custa ' + pe + ', você tem ' + s.energia + ').', 'erro'); return false }
+
+    s.vida -= pv
+    s.energia -= pe
+    const medoAntes = s.medo
+    s.medo = Math.min(s.medoMax, s.medo + md)
+    statusAtu()
+
+    let msg = '"' + nome + '" usado'
+    const texto = textoDoCusto({ pv, pe, md: s.medo - medoAntes })
+    msg += texto ? ': ' + texto : ' (sem custo)'
+    notificar(msg)
+    if (md && s.medo >= s.medoMax) notificar('Seu Medo chegou ao limite!', 'erro')
+    return true
+}
+
+// Botão "Usar" das cartas
+function botaoUsar(obj) {
+    const b = document.createElement('button')
+    b.className = 'btn'
+    b.textContent = 'Usar'
+    const t = textoDoCusto(obj.custo)
+    if (t) b.title = 'Custo: ' + t
+    b.onclick = e => { e.stopPropagation(); usarCusto(obj.name, obj.custo) }
+    return b
+}
+
+// Campos de custo dentro dos painéis de edição
+const camposCustoHtml = (p, c = {}) => `
+    <p class="text">Custo (PV / PE / Medo):</p>
+    <div class="linha-custo">
+        <input type="number" min="0" id="${p}PVCust" class="input" placeholder="PV" value="${c.pv || ''}">
+        <input type="number" min="0" id="${p}PECust" class="input" placeholder="PE" value="${c.pe || ''}">
+        <input type="number" min="0" id="${p}MdCust" class="input" placeholder="Medo" value="${c.md || ''}">
+    </div>`
+
+/* ==========================================================================
+   BIBLIOTECA DE MAGIAS E RITUAIS
+   Fica no painel de criar magia (aba "Biblioteca"). Para preencher, adicione
+   objetos na lista abaixo.
+
+   Exemplo de magia:
+     { tipo: 'magia', nome: 'Nome', descricao: 'Texto...', dado: '2d6', custo: { pe: 2 } },
+
+   Exemplo de ritual (elemento: medo, morte, sangue, realidade ou energia):
+     { tipo: 'ritual', elemento: 'sangue', nome: 'Nome', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+
+   "dado" e "custo" são opcionais (custo: pv, pe e md, só os que existirem).
+   Separe os objetos com vírgula.
+   ========================================================================== */
+const bibliotecaMagias = [
+    // Adicione aqui as magias e rituais
+]
+
+const filtroBibliotecaMagias = { tipo: 'todos', busca: '', aberto: null, pronto: false }
+
+// Abas do painel de magia: "magicCreateTab" (Criar) e "magicLibTab" (Biblioteca)
+function setMagicPanelTab(tab) {
+    const naBiblioteca = tab == 'magicLibTab'
+    document.getElementById('magicCreateTab').style.display = naBiblioteca ? 'none' : 'flex'
+    document.getElementById('magicLibTab').style.display = naBiblioteca ? 'flex' : 'none'
+    document.querySelectorAll('#createMagicTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab))
+    if (naBiblioteca) {
+        filtroBibliotecaMagias.aberto = null
+        renderBibliotecaMagias()
+    }
+}
+
+function renderBibliotecaMagias() {
+    const raiz = document.getElementById('magicLibTab')
+    const filtros = raiz.querySelector('.filtros-biblioteca')
+    const lista = raiz.querySelector('.lista-biblioteca')
+    const busca = raiz.querySelector('.busca-biblioteca')
+
+    if (!filtroBibliotecaMagias.pronto) {
+        filtroBibliotecaMagias.pronto = true
+        busca.addEventListener('input', () => {
+            filtroBibliotecaMagias.busca = busca.value.trim().toLowerCase()
+            renderBibliotecaMagias()
+        })
+    }
+
+    filtros.innerHTML = ''
+    ;[['todos', 'Todos'], ['magia', 'Magias'], ['ritual', 'Rituais']].forEach(([valor, rotulo]) => {
+        const b = document.createElement('button')
+        b.className = 'btn' + (filtroBibliotecaMagias.tipo == valor ? ' selecionado' : '')
+        b.textContent = rotulo
+        b.onclick = () => { filtroBibliotecaMagias.tipo = valor; renderBibliotecaMagias() }
+        filtros.appendChild(b)
+    })
+
+    const visiveis = bibliotecaMagias.filter(m =>
+        (filtroBibliotecaMagias.tipo == 'todos' || m.tipo == filtroBibliotecaMagias.tipo) &&
+        (!filtroBibliotecaMagias.busca || (m.nome + ' ' + (m.descricao || '')).toLowerCase().includes(filtroBibliotecaMagias.busca))
+    )
+
+    lista.innerHTML = ''
+    if (!visiveis.length) {
+        const vazio = document.createElement('p')
+        vazio.className = 'text biblioteca-vazia'
+        vazio.textContent = bibliotecaMagias.length ? 'Nada encontrado.' : 'A biblioteca ainda está vazia.'
+        lista.appendChild(vazio)
+        return
+    }
+
+    visiveis.forEach(m => {
+        const aberto = filtroBibliotecaMagias.aberto == m.nome
+        const card = document.createElement('div')
+        card.className = 'card-biblioteca' + (aberto ? ' aberto' : '')
+        aplicarCorDoElemento(card, { data: { elemento: m.elemento } })
+
+        const nome = document.createElement('h4')
+        nome.textContent = m.nome
+        card.appendChild(nome)
+
+        const info = elementosRitual[m.elemento]
+        const sub = document.createElement('div')
+        sub.className = 'resumo-item'
+        sub.textContent = (m.tipo == 'ritual' ? 'Ritual' + (info ? ' de ' + info.nome : '') : 'Magia') + (textoDoCusto(m.custo) ? ' · ' + textoDoCusto(m.custo) : '')
+        card.appendChild(sub)
+
+        if (aberto) {
+            const desc = document.createElement('p')
+            desc.className = 'descricao-biblioteca'
+            desc.textContent = m.descricao || ''
+            card.appendChild(desc)
+            if (m.dado) {
+                const extra = document.createElement('div')
+                extra.className = 'resumo-item'
+                extra.textContent = 'Dado: ' + m.dado
+                card.appendChild(extra)
+            }
+        }
+
+        const add = document.createElement('button')
+        add.className = 'btn'
+        add.textContent = 'Adicionar à ficha'
+        add.onclick = e => { e.stopPropagation(); adicionarMagiaDaBiblioteca(m) }
+        card.appendChild(add)
+
+        card.onclick = () => {
+            filtroBibliotecaMagias.aberto = aberto ? null : m.nome
+            renderBibliotecaMagias()
+        }
+        lista.appendChild(card)
+    })
+}
+
+function adicionarMagiaDaBiblioteca(m) {
+    if (ficha.magias.some(x => x.name === m.nome)) {
+        notificar('Você já tem "' + m.nome + '".')
+        return
+    }
+    ficha.magias.push({
+        name: m.nome,
+        description: m.descricao || '',
+        dice: m.dado || '',
+        custo: { pv: numeroCusto(m.custo && m.custo.pv), pe: numeroCusto(m.custo && m.custo.pe), md: numeroCusto(m.custo && m.custo.md) },
+        data: m.tipo == 'ritual' ? { tipo: 'ritual', elemento: m.elemento } : undefined,
+        isFavorite: false
+    })
+    renderMagias()
+    notificar('"' + m.nome + '" adicionado à ficha.')
 }

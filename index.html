@@ -16,6 +16,10 @@
         <button class="btn-tab" data-tab="itemCreateTab" onclick="setPanelTab('itemCreateTab')">Criar</button>
         <button class="btn-tab" data-tab="itemLibTab" onclick="setPanelTab('itemLibTab')">Biblioteca</button>
     </div>
+    <div id="createMagicTabs" style="display: none;">
+        <button class="btn-tab" data-tab="magicCreateTab" onclick="setMagicPanelTab('magicCreateTab')">Criar</button>
+        <button class="btn-tab" data-tab="magicLibTab" onclick="setMagicPanelTab('magicLibTab')">Biblioteca</button>
+    </div>
     <div class="box">
         <p class="botao-sair" onclick="panelClose()">x</p>
 
@@ -99,6 +103,7 @@
         </div>
         <!-- ================= MAGIA ================= -->
         <div class="content" id="MagicCreate">
+          <div id="magicCreateTab">
             <section>
                 <div>
                     <p class="text white">Nome</p>
@@ -117,15 +122,15 @@
                             </div>
                             <div>
                                 <p class="text white">Custo PV</p>
-                                <input type="text" id="magicPVCust" class="input">
+                                <input type="number" min="0" id="magicPVCust" class="input">
                             </div>
                             <div>
                                 <p class="text white">Custo PE</p>
-                                <input type="text" id="magicPECust" class="input">
+                                <input type="number" min="0" id="magicPECust" class="input">
                             </div>
                             <div>
                                 <p class="text white">Custo Md</p>
-                                <input type="text" id="magicMdCust" class="input">
+                                <input type="number" min="0" id="magicMdCust" class="input">
                             </div>
                         </section>
                         <br>
@@ -144,29 +149,27 @@
                         <h3 class="small-title">Elemento</h3>
                         <hr style="width: 100%;">
 
-                        <button class="btn" onclick="setRitualElement('medo')" style="
-                        background: #bdffe1;
-                        ">Medo</button>
-                        <button class="btn" onclick="setRitualElement('morte')" style="
-                            background: #1f1f21;
-                            color: white;
-                        ">Morte</button>
-                        <button class="btn" onclick="setRitualElement('sangue')" style="
-                            background: #de0000;
-                        ">Sangue</button>
-                        <button class="btn" onclick="setRitualElement('realidade')" style="
-                            background: #ffd900;
-                        ">Realidade</button>
-                        <button class="btn" onclick="setRitualElement('energia')" style="
-                            background: #ff00ff;
-                            color: white;
-                        ">Energia</button>
+                        <button class="btn botao-elemento" data-elemento="medo" onclick="setRitualElement('medo')" style="--cor-elemento: #bdffe1">Medo</button>
+                        <button class="btn botao-elemento" data-elemento="morte" onclick="setRitualElement('morte')" style="--cor-elemento: #1f1f21">Morte</button>
+                        <button class="btn botao-elemento" data-elemento="sangue" onclick="setRitualElement('sangue')" style="--cor-elemento: #de0000">Sangue</button>
+                        <button class="btn botao-elemento" data-elemento="realidade" onclick="setRitualElement('realidade')" style="--cor-elemento: #ffd900">Realidade</button>
+                        <button class="btn botao-elemento" data-elemento="energia" onclick="setRitualElement('energia')" style="--cor-elemento: #ff00ff">Energia</button>
                     </section>
-                    <section id="magiaTab">
+                    <section id="magiaTab" style="display: flex;">
                         <p class="text">Em breve. . .</p>
                     </section>
                 </main>
             </section>
+          </div>
+
+          <div id="magicLibTab">
+            <h1 class="title">Biblioteca de Magias e Rituais</h1>
+            <div class="barra-biblioteca">
+                <div class="filtros-biblioteca"></div>
+                <input type="text" class="input busca-biblioteca" placeholder="Buscar por nome ou descrição...">
+            </div>
+            <div class="lista-biblioteca"></div>
+          </div>
         </div>
 
         <!-- ================= HABILIDADE ================= -->
@@ -180,6 +183,21 @@
 
             <p class="text white">Dado</p>
             <input type="text" id="abilityDice" class="input dice">
+
+            <section class="cust">
+                <div>
+                    <p class="text white">Custo PV</p>
+                    <input type="number" min="0" id="abilityPVCust" class="input">
+                </div>
+                <div>
+                    <p class="text white">Custo PE</p>
+                    <input type="number" min="0" id="abilityPECust" class="input">
+                </div>
+                <div>
+                    <p class="text white">Custo Md</p>
+                    <input type="number" min="0" id="abilityMdCust" class="input">
+                </div>
+            </section>
                 <br>
             <button class="btn" id="abilityCreateBtn">Criar</button>
             </section>
@@ -788,13 +806,13 @@
       <!-- ============ INVENTÁRIO ============ -->
       <div class="aba-conteudo" id="inventario-content" style="display: none; overflow-y: auto;">
         <div class="lado-inventario">
-          <div style="display: flex; height: 100%; flex-direction: column;">
-            <p class="text" style="margin-left: 1em;">Inventário</p>
+          <div class="coluna-inventario">
+            <p class="text">Inventário</p>
             <div id="inventory"></div>
-            <button onclick="startItemCreation()">+</button>
+            <button class="btn" onclick="startItemCreation()">+</button>
           </div>
 
-          <div style="width: -webkit-fill-available; width: -webkit-fill-available; height: calc(97% - 2em - 2px); display: flex; flex-direction: column;">
+          <div class="coluna-equipamento">
             <p class="text">Usando</p>
             <textarea id="useInput" style="resize: none;" placeholder="Escreva aqui ..."></textarea>
 

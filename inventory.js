@@ -131,6 +131,16 @@ function infoDoItem(item) {
     return info
 }
 
+// Linha de resumo mostrada no próprio card (peso e, nas armas, a munição)
+function resumoCurtoDoItem(item) {
+    const partes = ['Peso ' + (item.weight || 0)]
+    if (item.type == 'weapon') partes.unshift('Arma')
+    const e = document.createElement('div')
+    e.className = 'resumo-item'
+    e.textContent = partes.join(' · ')
+    return e
+}
+
 // Abre/fecha o item no inventário ou nos guardados. O painel aberto fica por cima dos
 // outros itens (sem mexer na grade) e é rolado para dentro da vista se estiver cortado.
 function alternarItemAberto(itemCard) {
@@ -449,6 +459,7 @@ function renderInventory() {
         }
         itemHeader.textContent = itemText;
         itemCard.appendChild(itemHeader);
+        itemCard.appendChild(resumoCurtoDoItem(item));
 
         // Add favorite star icon
         const favoriteStar = document.createElement('span');
@@ -552,6 +563,7 @@ function renderGuardados() {
         itemHeader.className = 'cabecalho-item';
         itemHeader.textContent = item.name;
         itemCard.appendChild(itemHeader);
+        itemCard.appendChild(resumoCurtoDoItem(item));
 
         // Add favorite star icon
         const favoriteStar = document.createElement('span');

@@ -1,10 +1,10 @@
 // =====================================================================
 //  rooms.js — Salas compartilhadas para "Suspiros da Realidade"
-//  Usa Firebase Realtime Database + login anônimo.
+//  Usa Firebase Realtime Database + login anônimo (mestre pode vincular conta Google).
 //  Carregado em index.html com: <script type="module" src="rooms.js"></script>
 // =====================================================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, linkWithPopup, signInWithPopup, signInWithCredential, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getDatabase, ref, set, get, update, remove, push,
   onValue, onChildAdded, onChildChanged, onChildRemoved, onDisconnect,
@@ -97,18 +97,21 @@ function init() {
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getDatabase(app);
-    await new Promise((res, rej) => {
-      const un = onAuthStateChanged(auth, u => { if (u) { un(); res(u); } }, rej);
-      signInAnonymously(auth).catch(rej);
-    });
+    // Espera o Firebase restaurar o login salvo (anônimo ou Google) antes de criar um anônimo novo
+    await auth.authStateReady();
+    if (!auth.currentUser) await signInAnonymously(auth);
     uid = auth.currentUser.uid;
+    onAuthStateChanged(auth, u => { if (u) uid = u.uid; });
   })().catch(e => { ready = null; throw e; });
   return ready;
 }
 
 function friendly(e) {
   const m = String((e && (e.code || e.message)) || e);
-  if (m.includes('operation-not-allowed')) return 'Ative o login "Anônimo" em Authentication → Sign-in method, no console do Firebase.';
+  if (m.includes('operation-not-allowed')) return 'Ative o login (Anônimo e Google) em Authentication → Sign-in method, no console do Firebase.';
+  if (m.includes('unauthorized-domain')) return 'Adicione o domínio do site (babydragonofc.github.io) em Authentication → Settings → Authorized domains, no console do Firebase.';
+  if (m.includes('popup-closed-by-user') || m.includes('cancelled-popup-request')) return 'Login com Google cancelado.';
+  if (m.includes('popup-blocked')) return 'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.';
   if (/permission[_ ]denied/i.test(m)) return 'Permissão negada pelo banco. Se a sala é antiga, este navegador pode não ser mais o mestre dela (use "Entrar com código de mestre"); senão, confira se as regras de database.rules.json foram publicadas.';
   return (e && e.message) || String(e);
 }
@@ -433,7 +436,65 @@ async function createRoom(name) {
   const list = lsGet(LS_MASTER, []);
   list.push({ code, name: name || 'Mesa' });
   lsSet(LS_MASTER, list);
+  await indexarSala(code, name);
   return code;
+}
+
+// ---------------------------------------------------------------- conta Google do mestre
+// Vincular o login anônimo a uma conta Google mantém o mesmo uid: as salas continuam suas
+// e podem ser abertas em qualquer aparelho entrando com a mesma conta.
+const contaGoogle = () => (auth && auth.currentUser && !auth.currentUser.isAnonymous) ? auth.currentUser : null;
+
+async function indexarSala(code, name) {
+  if (!contaGoogle()) return;
+  try { await set(ref(db, `usuarios/${uid}/salas/${code}`), name || 'Mesa'); } catch (e) { console.warn('[sala] índice da conta', e); }
+}
+
+// Junta as salas guardadas neste navegador com as da conta. Retorna true se a lista local mudou.
+async function sincronizarSalasDaConta() {
+  if (!contaGoogle()) return false;
+  const lista = lsGet(LS_MASTER, []);
+  let mudou = false;
+  try {
+    const nuvem = (await get(ref(db, `usuarios/${uid}/salas`))).val() || {};
+    Object.keys(nuvem).forEach(code => {
+      if (!lista.some(x => x.code === code)) { lista.push({ code, name: nuvem[code] }); mudou = true; }
+    });
+    for (const x of lista) {
+      if (nuvem[x.code] === undefined) {
+        const meta = (await get(ref(db, `rooms/${x.code}/meta`))).val();
+        if (meta && await souMestreDa(x.code, meta)) await indexarSala(x.code, x.name);
+      }
+    }
+  } catch (e) { console.warn('[sala] sincronizar salas da conta', e); }
+  if (mudou) lsSet(LS_MASTER, lista);
+  return mudou;
+}
+
+async function entrarComGoogle() {
+  await init();
+  const provider = new GoogleAuthProvider();
+  const u = auth.currentUser;
+  try {
+    if (u && u.isAnonymous) await linkWithPopup(u, provider);
+    else await signInWithPopup(auth, provider);
+  } catch (e) {
+    // Essa conta Google já tem um uid (outro aparelho): passa a usar esse uid
+    if (e && e.code === 'auth/credential-already-in-use') {
+      const cred = GoogleAuthProvider.credentialFromError(e);
+      if (!cred) throw e;
+      await signInWithCredential(auth, cred);
+    } else throw e;
+  }
+  uid = auth.currentUser.uid;
+  await sincronizarSalasDaConta();
+}
+
+async function sairDaConta() {
+  await init();
+  await signOut(auth);
+  await signInAnonymously(auth);
+  uid = auth.currentUser.uid;
 }
 
 // Outro aparelho vira mestre informando o código de mestre da sala
@@ -453,6 +514,7 @@ async function claimMaster(codeRaw, secretRaw) {
   }
   const list = lsGet(LS_MASTER, []);
   if (!list.some(r => r.code === code)) { list.push({ code, name: meta.name || 'Mesa' }); lsSet(LS_MASTER, list); }
+  await indexarSala(code, meta.name);
   return code;
 }
 const souMestreDa = async (code, meta) =>
@@ -2009,6 +2071,21 @@ function masterHome() {
       } }, 'Excluir'))) : [h('p', { class: 'sala-discreto' }, 'Nenhuma sala criada neste navegador.')]));
   };
   masterListFill();
+  const contaBox = h('div', { class: 'sala-caixa' });
+  const contaFill = () => {
+    const c = contaGoogle();
+    contaBox.replaceChildren(h('h3', { class: 'sala-titulo' }, 'Conta do mestre'),
+      c ? h('p', { class: 'sala-discreto' }, 'Conectado como ' + (c.email || c.displayName || 'conta Google') + '. Suas salas abrem em qualquer aparelho entrando com esta conta.')
+        : h('p', { class: 'sala-discreto' }, 'Entre com sua conta Google para não perder suas salas ao limpar os dados do navegador ou trocar de aparelho. Os jogadores não precisam de login.'),
+      c ? h('button', { class: 'sala-botao', onclick: async () => { try { await sairDaConta(); } catch (e) { say(friendly(e), true); } contaFill(); masterListFill(); } }, 'Sair da conta')
+        : h('button', { class: 'sala-botao', onclick: async () => {
+          say('Abrindo login do Google…');
+          try { await entrarComGoogle(); say('Conta conectada.'); } catch (e) { say(friendly(e), true); }
+          contaFill(); masterListFill();
+        } }, 'Entrar com Google'));
+  };
+  contaFill();
+  if (CFG_OK) init().then(async () => { await sincronizarSalasDaConta(); contaFill(); masterListFill(); }).catch(() => {});
   overlay.replaceChildren(
     h('div', { class: 'sala-topo' }, h('b', { class: 'sala-titulo lg' }, 'Sala do Mestre'),
       h('div', { class: 'sala-expandir' }), h('button', { class: 'sala-botao', onclick: closeMaster }, 'Voltar ao menu')),
@@ -2020,6 +2097,7 @@ function masterHome() {
           say('Criando…');
           try { const code = await createRoom(nameIn.value.trim()); await enter(code); } catch (e) { say(friendly(e), true); }
         } }, 'Criar sala')), msg),
+      contaBox,
       h('div', { class: 'sala-caixa' }, h('h3', { class: 'sala-titulo' }, 'Suas salas'), list),
       h('div', { class: 'sala-caixa' },
         h('h3', { class: 'sala-titulo' }, 'Entrar com código de mestre'),
@@ -2030,7 +2108,7 @@ function masterHome() {
             try { const c = await claimMaster(salaIn.value, segIn.value); await enter(c); }
             catch (e) { say(friendly(e), true); }
           } }, 'Entrar'))),
-      h('p', { class: 'sala-discreto' }, 'Cada aparelho entra com um login anônimo. Para continuar mestrando depois de limpar os dados do site, ou em outro aparelho, use o código de mestre da sala.')));
+      h('p', { class: 'sala-discreto' }, 'Sem conta Google, cada aparelho entra com um login anônimo. Para continuar mestrando depois de limpar os dados do site, ou em outro aparelho, entre com a conta Google ou use o código de mestre da sala.')));
 }
 
 function masterRoomView() {

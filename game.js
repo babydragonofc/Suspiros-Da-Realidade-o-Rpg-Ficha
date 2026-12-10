@@ -29,6 +29,7 @@ function panelOpen(id, title, content, sm = false) {
 
     // As abas Criar / Biblioteca só existem no painel de itens
     document.getElementById('createItemTabs').style.display = (id == "ItemCreate") ? "flex" : "none"
+    document.getElementById('createMagicTabs').style.display = (id == "MagicCreate") ? "flex" : "none"
     const mainPanel = document.getElementById("main-panel");
     mainPanelDissolve.show()
     const box = mainPanel.querySelector(".box");
@@ -66,6 +67,7 @@ function panelOpen(id, title, content, sm = false) {
     if (targetDiv) {
         targetDiv.style.display = "flex";
         if (id == "ItemCreate") setPanelTab("itemCreateTab")
+        if (id == "MagicCreate") setMagicPanelTab("magicCreateTab")
     } else if (title && content) {
         const newContentDiv = document.createElement("div");
         newContentDiv.classList = "content"
