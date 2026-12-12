@@ -214,18 +214,33 @@
                             <input type="text" id="itemName" class="input">
                         </section>
                         
-                        <section class="info-adicionar-item">
-                            <p class="text white">Peso</p>
-                            <input type="number" id="itemWeight" class="input">
-                        </section>
+                        <div style="display: flex;">
+                            <section class="info-adicionar-item">
+                                <p class="text white">Peso</p>
+                                <input type="number" id="itemWeight" class="input">
+                            </section>
+    
+                            <section class="info-adicionar-item">
+                                <p class="text white">Local</p>
+                                <select class="input" style="width:100%;" id="itemParanormal" class="input">
+                                    <option value="não">Não</option>
+                                    <option value="sangue">Sangue</option>
+                                    <option value="sangue">Morte</option>
+                                    <option value="sangue">Energia</option>
+                                    <option value="sangue">Realidade</option>
+                                    <option value="sangue">Medo</option>
 
-                        <section class="info-adicionar-item">
-                            <p class="text white">Local</p>
-                            <select class="input" style="width:100%;" id="itemLocal" class="input">
-                                <option value="inventario">Inventário</option>
-                                <option value="guardado">Guardado</option>
-                            </select>
-                        </section>
+                                </select>
+                            </section>
+
+                            <section class="info-adicionar-item">
+                                <p class="text white">Local</p>
+                                <select class="input" style="width:100%;" id="itemLocal" class="input">
+                                    <option value="inventario">Inventário</option>
+                                    <option value="guardado">Guardado</option>
+                                </select>
+                            </section>
+                        </div>
                     </section>
                     <section class="bloco-info">
                         <section class="info-adicionar-item" style="height: -webkit-fill-available;">
@@ -252,8 +267,10 @@
         
                     <section id="addItemDefinitions">
                         <section id="addItemMenu">
-                            <p class="text white">Dado</p>
-                            <input type="text" id="itemCreateDice" class="input dice">
+                            <section>
+                                <p class="text white">Dado</p>
+                                <input type="text" id="itemCreateDice" class="input dice">
+                            </section>
                             <section>
                                 <p class="text white">Tipo</p>
                                 <select class="input" style="width:100%;" name="tipo" id="itemCreateType">
@@ -266,15 +283,15 @@
                         </section>
                         <section id="createWeaponMenu">
                             <section>
-                                <p class="text white" style="margin-top: 0;">Tipo</p>
+                                <p class="text white">Tipo</p>
                                 <select class="input" style="width:100%;" name="tipo" id="weaponCreateType">
                                     <option value="branca">Branca</option>
                                     <option value="pistola">Pistola</option>
                                     <option value="rifle">Rifle</option>
                                     <option value="longo_alcance">Longo Alcance</option>
                                 </select>
-                                <section id="createWeaponMMO">
-                                    <p class="text white" style="margin-top: 0;">Munição</p>
+                                <section id="createWeaponMMO" style="display: none;">
+                                    <p class="text white">Munição</p>
                                     <input class="input" type="number" id="weaponCreateMMO">
                                 </section>
                             </section>
@@ -283,7 +300,6 @@
                                 <input class="input" type="text" id="weaponCreateDamage">
                                 <p class="text white">Dano Crítico</p>
                                 <input class="input" type="text" id="weaponCreateCritical">
-                            </p>
                             </section>
                         </section>
                         <section id="createMunitionMenu">

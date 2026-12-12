@@ -3130,6 +3130,13 @@ fear {
     
 }
 
+#magicCreateTab {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 10px;
+}
+
 #MagicCreate section,
 #AbilityCreate section {
     display: flex;
@@ -3296,10 +3303,6 @@ fear {
     gap: 1em;
     width: 90%;
     padding: 16px 0;
-}
-
-#magicCreateTab {
-    flex-direction: column;
 }
 
 .barra-biblioteca {

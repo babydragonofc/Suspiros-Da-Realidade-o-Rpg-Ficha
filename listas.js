@@ -1570,6 +1570,28 @@ const camposCustoHtml = (p, c = {}) => `
    ========================================================================== */
 const bibliotecaMagias = [
     // Adicione aqui as magias e rituais
+    { tipo: 'ritual', elemento: 'sangue', nome: 'Descarnar', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'sangue', nome: 'Armadura de Sangue', descricao: 'Esteja em contato com um alvo(incluindo a sí mesmo) sangrando e receba 4 de Medo, ou gaste 3 de PV e receba 4 de Medo. Você recebe +10 + 1d8 de vida temporarios, +1d4 de dano de sangue em todo ataque fisico e uma vantagem em todo teste de intimidação. Dura 1d4 turnos', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'sangue', nome: 'Vinculo de Sangue', descricao: 'Marque o simbolo com sangue em dois alvos e receba 5 de medo. Os alvos marcados iram dividir todo dano sofrido, caso um dos alvos entre em Memento Mori, o outro fica Fraco. ', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'sangue', nome: 'Odio', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'sangue', nome: 'Amaldiçoar arma', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'morte', nome: 'Decadenza', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'morte', nome: 'Cura Temporal', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'morte', nome: 'Velocidade Mortal', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'morte', nome: 'Repetir Espiral', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'morte', nome: 'Amaldiçoar arma', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'energia', nome: 'Ruptura', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'energia', nome: 'Raio Caotico', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'energia', nome: 'Velocidade caotica', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'energia', nome: 'Sobrecarga', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'energia', nome: 'Amaldiçoar arma', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'realidade', nome: 'Paranoia', descricao: 'Tenha um alvo no campo de visão, se consentre no simbolo e gaste 4 de Medo. O alvo recebe um dos seguintes comandos: Ataque a; Vá a; Use o(a); Dê o(a); Ou uma ação simples, como se abaixar ou pular; Tanto você tanto o alvo devem rolar Vontade (sendo a sua rolagem a DT do teste do alvo) Caso falhe o alvo é obrigado a executar essa ação. O alvo faz isso consientemente. Caso o alvo resista, você recebe 1 de Medo', dado: '', custo: { pv: 1, md: 1 } }, //Pode ser conjurado como Cantiga
+    { tipo: 'ritual', elemento: 'realidade', nome: 'Ordenar', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'realidade', nome: 'Ocultar Sigilos', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'realidade', nome: 'Detectar Sigilos', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    { tipo: 'ritual', elemento: 'realidade', nome: 'Amaldiçoar arma', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+
+
 ]
 
 const filtroBibliotecaMagias = { tipo: 'todos', busca: '', aberto: null, pronto: false }

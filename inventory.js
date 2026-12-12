@@ -28,7 +28,7 @@ weaponCreateType.addEventListener('change', function(){
     if(weaponCreateType.value == 'branca') {
         createWeaponMMO.style.display = 'none'
     } else {
-        createWeaponMMO.style.display = 'flex' 
+        createWeaponMMO.style.display = 'block' 
     }
 })
 
