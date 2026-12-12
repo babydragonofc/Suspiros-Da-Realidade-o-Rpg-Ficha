@@ -7,6 +7,27 @@ let fichaComPericiasAntigas = false;
 //LEMBRAR DE TROCAR A VERSÃO EM rules.js! Tapada
 const changeLog = [
     {
+        title: "Itens amaldiçoados, dados com vírgula e menus responsivos",
+        version: "1.1.5.4",
+        release: "12/12/2026",
+        content: "Itens amaldiçoados com a cor do elemento, rolagens separadas por vírgula e menus melhores no celular.",
+        changes: {
+            add: [
+                "Item amaldiçoado: na criação do item (campo Maldição) e na edição é possível escolher o elemento; o item ganha a cor do elemento, como os rituais, e mostra \"Amaldiçoado · (elemento)\"",
+                "Nova regra de dado: a vírgula separa rolagens e mostra o resultado de cada uma (ex.: 1d4, 1d6 resulta em \"3, 5\"). Funciona no campo de dados, nas magias, habilidades, armas e na rolagem do mestre"
+            ],
+            remove: [
+            ],
+            fixes: [
+                "Criar magia, ritual e habilidade no celular: formulário em uma coluna, escolha de Magia/Ritual primeiro, botões de elemento em grade e conteúdo sem ficar atrás do botão flutuante",
+                "Biblioteca de magias e rituais: filtros que quebram linha e título menor no celular",
+                "Menu do mestre no celular: nada mais passa da largura da tela, botões maiores para o toque e submenus que rolam para o lado",
+                "No celular, abrir o teclado (dado, \"Usando\", etc.) fazia o painel de perícias e status abrir por cima da aba. Agora só mudanças de largura da tela são tratadas",
+                "Campo Local duplicado na criação de item corrigido (o campo extra agora é Maldição)"
+            ]
+        }
+    },
+    {
         title: "Inventário redesenhado, cor dos rituais e Biblioteca",
         version: "1.1.5.3",
         release: "09/12/2026",

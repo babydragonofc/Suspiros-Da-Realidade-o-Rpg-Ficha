@@ -17,7 +17,25 @@ function getRandomNumber(min, max) {
 
 // Rolagens Dinâmicas
 function isValidDiceExpression(diceString) {
+    diceString = String(diceString).trim();
+    // Vírgula: várias rolagens separadas (ex.: 1d4, 1d6). Cada parte precisa ser uma expressão válida.
+    if (diceString.includes(',')) {
+        return diceString.split(',').every(parte => DICE_EXPRESSION_REGEX.test(parte.trim()));
+    }
     return DICE_MULTIPLIER_REGEX.test(diceString) || DICE_EXPRESSION_REGEX.test(diceString);
+}
+
+// Rola cada parte separada por vírgula. Ex.: "1d4, 1d6+1" -> resultados separados de cada uma.
+function rollDiceList(diceString) {
+    const grupos = diceString.split(',').map(parte => {
+        const expressao = parte.trim();
+        return { expressao, ...rollDiceExpression(expressao) };
+    });
+    return {
+        grupos: grupos,
+        totais: grupos.map(g => g.total),
+        rolls: grupos.flatMap(g => g.rolls)
+    };
 }
 
 function rollDiceExpression(diceString) {
@@ -169,17 +187,19 @@ function rollDice(value, type = "dice") {
     }
     
     if (!isValidDiceExpression(diceString)) {
-        resultadoFinalDeRolagem.textContent = "Formato de dado inválido. Use [quantidade]d[dado], números, +, -, ou [numero]*d[dado]. Ex: 1d6, 1d20+5, 1d12-2, 4*d20";
+        resultadoFinalDeRolagem.textContent = "Formato de dado inválido. Use [quantidade]d[dado], números, +, -, vírgula para rolagens separadas ou [numero]*d[dado]. Ex: 1d6, 1d20+5, 1d12-2, 1d4, 1d6, 4*d20";
         return;
     }
     
-    const rolagem = rollDiceExpression(diceString);
+    const lista = diceString.includes(',');
+    const rolagem = lista ? rollDiceList(diceString) : rollDiceExpression(diceString);
 
-    let descriçãoDeDados = ""
-    rolagem.rolls.forEach((roll)=>{
-        descriçãoDeDados += roll.dice
-        descriçãoDeDados += ` (${roll.value}) `
-    })
+    const descreverRolls = rolls => rolls.map(roll => `${roll.dice} (${roll.value}) `).join('');
+    let descriçãoDeDados = lista
+        ? rolagem.grupos.map(g => `${g.expressao}: ${descreverRolls(g.rolls).trim() || g.total}`).join(' | ')
+        : descreverRolls(rolagem.rolls);
+    // Com vírgula o resultado mostra cada total separado e a função devolve o texto "3, 5"
+    const resultadoFinal = lista ? rolagem.totais.join(', ') : rolagem.total;
 
     if (type != "damage") {
         descriçãoDeRolagem.textContent = descriçãoDeDados;
@@ -189,14 +209,14 @@ function rollDice(value, type = "dice") {
         fundoDeDivDeRolagem.style.background = "linear-gradient(90deg, rgba(2, 0, 36, 0) 0%, rgb(128, 16, 16) 50%, rgba(0, 0, 0, 0) 100%)";
     }
 
-    resultadoFinalDeRolagem.textContent = rolagem.total;
+    resultadoFinalDeRolagem.textContent = resultadoFinal;
     divDeRolagem.style.opacity = "1"
     divDeRolagem.style.pointerEvents = "all"
     setTimeout(()=> {
         rollResultTypeBackText.style.opacity = "1"
     }, 3000)
 
-    return rolagem.total;
+    return resultadoFinal;
 }
 
 function hideDiceResult(priority = false) {

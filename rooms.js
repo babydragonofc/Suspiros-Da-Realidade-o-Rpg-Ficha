@@ -623,7 +623,7 @@ async function logRoll(r) {
   const who = state.role === 'master' ? 'Mestre' : (ficha.nome || 'Jogador');
   try {
     await push(ref(db, `rooms/${state.code}/rolls`), {
-      uid, who, label: r.label || 'Dado', expr: r.expr || '', total: num(r.total),
+      uid, who, label: r.label || 'Dado', expr: r.expr || '', total: typeof r.total === 'string' ? r.total : num(r.total),
       detail: r.detail || '', kind: r.kind || 'dice', ts: serverTimestamp()
     });
   } catch (e) { console.warn('[sala] rolagem não enviada', e); }
@@ -648,10 +648,10 @@ function wrapRolls() {
       // o botão "Rolar Dado" chama rollDice() sem argumentos: usa o que está no campo
       if (value === undefined && input) value = input.value;
       const total = origRoll.call(this, value, type);
-      if (typeof total === 'number' && state.role === 'player' && state.code && !state.ui.anonima) {
+      if ((typeof total === 'number' || typeof total === 'string') && state.role === 'player' && state.code && !state.ui.anonima) {
         const expr = input ? input.value : String(value);
         const d = document.getElementById('descriçãoDeRolagem');
-        const detail = ((d && d.textContent) || '').replace(/^de Dano\s*/, '').trim();
+        const detail = ((d && d.textContent) || '').replace(/^de Dano\s*/, '').trim().replace(/\s*\n\s*/g, ' | ');
         const label = type === 'per' ? fmtName(value) : type === 'damage' ? 'Dano' : 'Dado';
         logRoll({ label, expr, total, detail, kind: type });
       }
@@ -680,8 +680,10 @@ function wrapRolls() {
 function masterRoll(exprRaw, secreta = !!state.ui.secreta) {
   const expr = String(exprRaw || '').trim();
   if (!expr) return;
-  if (/\*/.test(expr) || !isValidDiceExpression(expr)) return toast('Formato inválido. Exemplos: 1d20, 2d6+3, 1d12-2');
-  const r = rollDiceExpression(expr);
+  if (/\*/.test(expr) || !isValidDiceExpression(expr)) return toast('Formato inválido. Exemplos: 1d20, 2d6+3, 1d12-2, 1d4, 1d6');
+  const lista = expr.includes(',');
+  const r = lista ? rollDiceList(expr) : rollDiceExpression(expr);
+  if (lista) r.total = r.totais.join(', ');
   const detail = r.rolls.map(x => `${x.sign < 0 ? '-' : ''}${x.dice} (${x.value})`).join(' ');
   if (secreta) {   // rolagem secreta: só aparece para o mestre e não é enviada à sala
     state.rolls.push({ id: 's_' + rid(), uid, who: 'Mestre', label: 'Dado', expr, total: r.total, detail, kind: 'dice', ts: Date.now(), secreta: true });

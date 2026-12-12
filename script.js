@@ -1344,7 +1344,14 @@ window.addEventListener('click', function(e) {
     }
 });
 
+// No celular, abrir o teclado só muda a ALTURA da janela. Reagir a isso reabria o painel de
+// status por cima da aba. Por isso só tratamos mudanças de LARGURA.
+var ultimaLarguraDaJanela = window.innerWidth;
+
 window.addEventListener('resize', () => {
+    if (window.innerWidth === ultimaLarguraDaJanela) return;
+    ultimaLarguraDaJanela = window.innerWidth;
+
     if (window.innerWidth > 768) {
         if (mtMenu) {
             mtMenu.removeAttribute('style');
@@ -1360,7 +1367,7 @@ window.addEventListener('resize', () => {
         prContent.appendChild(prNextBtn)
     }
 
-    if(window.innerWidth > 400) {
+    if(window.innerWidth > 500) {
         periciasDisplayer.style.display = "block"
     }
 

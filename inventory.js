@@ -119,6 +119,7 @@ function infoDoItem(item) {
     const d = item.data || {}
     const linhas = []
     const partes = [rotuloBiblioteca(item.type), 'Peso ' + (item.weight || 0)]
+    if (elementosRitual[item.elemento]) partes.unshift('Amaldiçoado por ' + elementosRitual[item.elemento].nome)
     if (item.type == 'arma') {
         if (d.damage) partes.push('Dano ' + d.damage)
         if (d.type != 'branca') partes.push('Munição ' + (d.mmo ?? 0) + '/' + (d.maxMmo ?? 0))
@@ -134,11 +135,22 @@ function infoDoItem(item) {
 // Linha de resumo mostrada no próprio card (peso e, nas armas, a munição)
 function resumoCurtoDoItem(item) {
     const partes = ['Peso ' + (item.weight || 0)]
-    if (item.type == 'weapon') partes.unshift('Arma')
+    if (item.type == 'arma') partes.unshift('Arma')
+    const maldicao = elementosRitual[item.elemento]
+    if (maldicao) partes.unshift('Amaldiçoado · ' + maldicao.nome)
     const e = document.createElement('div')
     e.className = 'resumo-item'
     e.textContent = partes.join(' · ')
     return e
+}
+
+// Item amaldiçoado: o card ganha a cor do elemento, como os rituais
+function aplicarMaldicaoNoCard(card, item) {
+    const info = elementosRitual[item.elemento]
+    if (!info) return
+    card.classList.add('amaldicoado')
+    card.style.setProperty('--cor-elemento', info.cor)
+    card.style.setProperty('--cor-texto-elemento', info.texto)
 }
 
 // Abre/fecha o item no inventário ou nos guardados. O painel aberto fica por cima dos
@@ -184,6 +196,7 @@ function botaoAdicionar(p, rotulo, obterQuantidade, obterLocal) {
 function cardBiblioteca({ cat, p }) {
     const card = elBiblioteca('div', 'biblioteca-card')
     card.tabIndex = 0
+    aplicarMaldicaoNoCard(card, p)
     card.title = 'Clique para ver mais informações'
     card.append(
         elBiblioteca('span', 'biblioteca-etiqueta', rotuloBiblioteca(p.type)),
@@ -271,6 +284,7 @@ function startItemCreation() {
     const itemName = document.getElementById('itemName');
     itemWeight.value = ""
     itemLocal.value = "inventario"
+    itemParanormal.value = "nao"
     itemDescription.value = ""
 
     itemCreateDice.value = ""
@@ -323,6 +337,7 @@ function addItem() {
         weight: itemWeight.value,
         type: itemCategorySelected,
         data: data,
+        elemento: itemParanormal.value != "nao" ? itemParanormal.value : null,
     }, itemLocal.value)
 
     renderTotalWeight();
@@ -381,6 +396,7 @@ function createItem(item, place="inv") {
         type: item.type,
         data: item.data,
     }
+    if (item.elemento && elementosRitual[item.elemento]) itemForAdd.elemento = item.elemento // item amaldiçoado
 
     if (place == "inventario") {
         ficha.inventario.content.push(itemForAdd);
@@ -447,6 +463,7 @@ function renderInventory() {
         const itemCard = document.createElement('div');
         itemCard.className = 'card-item';
         itemCard.dataset.itemId = item.id;
+        aplicarMaldicaoNoCard(itemCard, item);
         if (item.isFavorite) {
             itemCard.classList.add('favoritado');
         }
@@ -555,6 +572,7 @@ function renderGuardados() {
         const itemCard = document.createElement('div');
         itemCard.className = 'card-item';
         itemCard.dataset.itemId = item.id;
+        aplicarMaldicaoNoCard(itemCard, item);
         if (item.isFavorite) {
             itemCard.classList.add('favoritado');
         }
@@ -836,6 +854,11 @@ function showItemInfo(item, location) {
         <p class="text">Descrição:</p>
         <textarea id="editItemDescription" class="input" style="resize: none;">${item.description}</textarea>
         <p class="text">${item.dice ? `Dado: ${item.dice}` : ""}</p>
+        <p class="text">Maldição:</p>
+        <select id="editItemElemento" class="input">
+            <option value="">Nenhuma</option>
+            ${Object.entries(elementosRitual).map(([k, v]) => `<option value="${k}" ${item.elemento == k ? 'selected' : ''}>${v.nome}</option>`).join('')}
+        </select>
     `;
     panelOpen(null, "Editar Item", content);
 
@@ -852,6 +875,8 @@ function showItemInfo(item, location) {
     saveBtn.onclick = () => {
         item.name = editItemNameInput.value;
         item.description = editItemDescriptionInput.value;
+        const novaMaldicao = document.getElementById('editItemElemento').value;
+        if (novaMaldicao) item.elemento = novaMaldicao; else delete item.elemento;
         if (location === 'inventario') {
             renderInventory();
         } else {

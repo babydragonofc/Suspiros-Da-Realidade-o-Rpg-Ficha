@@ -3186,6 +3186,49 @@ fear {
     height: 100px;
 }
 
+/* Telas pequenas: o formulário fica em uma coluna só e o seletor de tipo vem embaixo */
+@media (max-width: 800px) {
+    #MagicCreate,
+    #AbilityCreate,
+    #magicCreateTab {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    #MagicCreate section,
+    #AbilityCreate section {
+        width: 100%;
+        gap: 4px;
+    }
+
+    #MagicCreate section main {
+        height: auto;
+        min-height: 140px;
+    }
+
+    /* escolher Magia ou Ritual vem antes do formulário */
+    #magicCreateTab > section:nth-child(2) {
+        order: -1;
+    }
+
+    #MagicCreate section main #ritualTab {
+        flex-wrap: wrap;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+
+    #ritualTab .small-title,
+    #ritualTab hr {
+        width: 100%;
+        text-align: center;
+    }
+
+    #ritualTab .btn {
+        width: calc(50% - 8px);
+        font-size: 26px;
+    }
+}
+
 /* ---------- Cartas (frente e verso) ---------- */
 .carta-magia,
 .carta-habilidade {
@@ -3320,6 +3363,7 @@ fear {
 
 .filtros-biblioteca {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
@@ -3641,6 +3685,36 @@ fear {
 
 .card-item:hover {
     background-color: var(--cor-fundo-claro);
+}
+
+/* Item amaldiçoado: cor do elemento, como os rituais */
+.card-item.amaldicoado,
+.biblioteca-card.amaldicoado {
+    background-color: var(--cor-elemento);
+    border-color: var(--cor-elemento);
+    color: var(--cor-texto-elemento);
+}
+
+.card-item.amaldicoado:hover,
+.card-item.amaldicoado.favoritado {
+    background-color: var(--cor-elemento);
+    filter: brightness(1.12);
+}
+
+.card-item.amaldicoado .resumo-item {
+    color: inherit;
+    opacity: 0.8;
+}
+
+.card-item.amaldicoado.active {
+    background-color: var(--cor-elemento);
+    border-color: var(--cor-elemento);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7), 0 0 14px var(--cor-elemento);
+}
+
+.card-item.amaldicoado .conteudo-item {
+    border-color: var(--cor-elemento);
+    color: white;
 }
 
 .cabecalho-item {
@@ -4369,6 +4443,18 @@ fear {
         margin: 0;
         border-radius: 13px;
     }
+
+    /* o conteúdo começa abaixo do botão de fechar e não fica atrás do botão flutuante da ficha */
+    .panel .box {
+        justify-content: flex-start;
+        padding-top: 48px;
+        box-sizing: border-box;
+    }
+
+    .panel .box .content {
+        height: auto;
+        margin-bottom: 80px;
+    }
 }
 
 
@@ -4966,7 +5052,7 @@ details.sala-item > summary {
 /* --- responsivo / condições --- */
 @media (max-width: 800px) {
     .sala-principal {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .sala-barras {
@@ -4999,6 +5085,58 @@ details.sala-item > summary {
 .sala-submenu .sala-botao.on {
     background-color: var(--botao-fundo);
     color: var(--botao-texto);
+}
+
+/* ---------- Menu do mestre em telas pequenas ---------- */
+@media (max-width: 800px) {
+    .sala-botao,
+    .sala-campo {
+        min-height: 38px;
+    }
+
+    .sala-topo {
+        gap: 8px;
+        padding: 8px 10px;
+    }
+
+    .sala-principal {
+        padding: 10px;
+        gap: 12px;
+    }
+
+    /* submenus numa linha só, que rola para o lado */
+    .sala-submenu {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .sala-submenu::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sala-submenu .sala-botao {
+        flex: none;
+    }
+}
+
+@media (max-width: 500px) {
+    .sala-topo {
+        position: static;
+    }
+
+    .sala-topo .sala-expandir {
+        display: none;
+    }
+
+    .sala-topo > .sala-botao {
+        flex: 1 1 auto;
+    }
+
+    .sala-linha > .sala-campo {
+        flex: 1 1 120px;
+        min-width: 0;
+    }
 }
 
 /* ---------- Condições, destaques e NPCs ---------- */
@@ -5202,6 +5340,16 @@ details.sala-item > summary {
 }
 
 @media (max-width: 500px) {
+    #magicLibTab .title {
+        font-size: 28px;
+        text-align: center;
+    }
+
+    .lista-biblioteca {
+        max-height: none;
+        padding: 10px;
+    }
+
     /* o painel vira uma gaveta embaixo; as abas ficam coladas no topo dela */
     #createItemTabs,
     #createMagicTabs {

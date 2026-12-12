@@ -1570,7 +1570,7 @@ const camposCustoHtml = (p, c = {}) => `
    ========================================================================== */
 const bibliotecaMagias = [
     // Adicione aqui as magias e rituais
-    { tipo: 'ritual', elemento: 'sangue', nome: 'Descarnar', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
+    /*{ tipo: 'ritual', elemento: 'sangue', nome: 'Descarnar', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
     { tipo: 'ritual', elemento: 'sangue', nome: 'Armadura de Sangue', descricao: 'Esteja em contato com um alvo(incluindo a sí mesmo) sangrando e receba 4 de Medo, ou gaste 3 de PV e receba 4 de Medo. Você recebe +10 + 1d8 de vida temporarios, +1d4 de dano de sangue em todo ataque fisico e uma vantagem em todo teste de intimidação. Dura 1d4 turnos', dado: '', custo: { pv: 1, md: 1 } },
     { tipo: 'ritual', elemento: 'sangue', nome: 'Vinculo de Sangue', descricao: 'Marque o simbolo com sangue em dois alvos e receba 5 de medo. Os alvos marcados iram dividir todo dano sofrido, caso um dos alvos entre em Memento Mori, o outro fica Fraco. ', dado: '', custo: { pv: 1, md: 1 } },
     { tipo: 'ritual', elemento: 'sangue', nome: 'Odio', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
@@ -1590,7 +1590,7 @@ const bibliotecaMagias = [
     { tipo: 'ritual', elemento: 'realidade', nome: 'Ocultar Sigilos', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
     { tipo: 'ritual', elemento: 'realidade', nome: 'Detectar Sigilos', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
     { tipo: 'ritual', elemento: 'realidade', nome: 'Amaldiçoar arma', descricao: 'Texto...', dado: '', custo: { pv: 1, md: 1 } },
-
+*/
 
 ]
 
